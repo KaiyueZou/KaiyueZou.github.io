@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script data-theme-script>
+  (() => {
+    const key = 'portfolio-theme';
+    const valid = (value) => ['light', 'dark', 'system'].includes(value);
+    let theme = 'system';
+    try {
+      const saved = localStorage.getItem(key);
+      if (valid(saved)) theme = saved;
+    } catch { /* Storage is optional; the control still works. */ }
+    document.documentElement.dataset.theme = theme;
+    document.addEventListener('DOMContentLoaded', () => {
+      const select = document.getElementById('theme-choice');
+      const toggle = document.getElementById('theme-toggle');
+      if (!select || !toggle) return;
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const isDark = () => theme === 'dark' || (theme === 'system' && system.matches);
+      const updateControl = () => {
+        select.value = theme;
+        toggle.dataset.mode = isDark() ? 'dark' : 'light';
+        const label = isDark() ? 'Switch to light mode' : 'Switch to dark mode';
+        toggle.setAttribute('aria-label', label);
+        toggle.title = label;
+      };
+      const applyTheme = (value) => {
+        if (!valid(value)) return;
+        theme = value;
+        document.documentElement.dataset.theme = theme;
+        updateControl();
+        try { localStorage.setItem(key, theme); } catch { /* Keep working without storage. */ }
+      };
+      updateControl();
+      select.closest('.theme-control').hidden = false;
+      select.addEventListener('change', () => {
+        applyTheme(select.value);
+      });
+      toggle.addEventListener('click', () => applyTheme(isDark() ? 'light' : 'dark'));
+      system.addEventListener('change', updateControl);
+    }, { once: true });
+  })();
+</script><meta name="description" content="I build mathematical models and computational tools to understand how diseases spread and how vaccination can prevent outbreaks. I also develop forecasting neural-mechanistic models to predict infectious disease spread and effectiveness of control measures."><title>Curriculum vitae — Kaiyue Zou</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/_astro/_slug_.ChnWc1Pe.css"></head> <body> <a class="skip-link" href="#main">Skip to content</a> <div class="shell"> <header class="site-header"> <a class="identity" href="/">Kaiyue Zou&#39;s Website</a> <div class="header-controls"> <nav aria-label="Main"><ul role="list"><li><a href="/#work">Work</a></li><li><a href="/#about">About</a></li><li><a href="/cv/" aria-current="page">CV</a></li><li><a href="/#contact">Contact</a></li></ul></nav> <div class="theme-control" hidden> <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"> <svg class="theme-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"> <circle cx="12" cy="12" r="4"></circle> <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path> </svg> <svg class="theme-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"> <path d="M20.3 14.7A8.5 8.5 0 0 1 9.3 3.7a8.5 8.5 0 1 0 11 11Z"></path> </svg> </button> <select id="theme-choice" name="theme" aria-label="Color theme"> <option value="system">System</option> <option value="light">Light</option> <option value="dark">Dark</option> </select> </div> </div> </header> <main id="main" tabindex="-1"> <article class="detail cv"> <header class="detail-header"><h1>Curriculum vitae</h1><a href="/cv/download.pdf" download>Download CV (PDF)</a></header> <div class="prose"><p><strong>Kaiyue Zou</strong></p>
+<p><a href="mailto:zoukaiyue@hotmail.com">zoukaiyue@hotmail.com</a> · <a href="https://scholar.google.com/citations?hl=en&#x26;user=RsdIX8gAAAAJ&#x26;view_op=list_works&#x26;sortby=pubdate">Google Scholar</a> · <a href="https://www.linkedin.com/in/kaiyue-zou-a105661a8">LinkedIn</a> · <a href="https://github.com/KaiyueZou">GitHub</a></p>
+<h2 id="education">Education</h2>
+<h3 id="the-pennsylvania-state-university">The Pennsylvania State University</h3>
+<p><strong>Ph.D. in Computational Biology</strong> · 2023–Present<br>
+State College, PA</p>
+<p>Graduate Minor in Statistics · GPA: 4.0/4.0</p>
+<h3 id="university-of-michigan">University of Michigan</h3>
+<p><strong>M.P.H. in Epidemiology</strong> · 2019–2021<br>
+Ann Arbor, MI</p>
+<p>Data Science Graduate Certificate · GPA: 4.0/4.0</p>
+<h3 id="peking-university">Peking University</h3>
+<p><strong>Bachelor of Science in Nursing</strong> · 2015–2019<br>
+Beijing, China</p>
+<p>GPA: 3.82/4.0</p>
+<h2 id="selected-publications">Selected publications</h2>
+<ul>
+<li><strong>Zou, K.</strong>, Hayashi, M., et al. (2023). <a href="https://doi.org/10.1097/EDE.0000000000001619">Trade-off Between Quarantine Length and Compliance to Optimize COVID-19 Control</a>. <em>Epidemiology</em>.</li>
+<li>Xu, H., <strong>Zou, K.</strong> (co-first author), et al. (2024). <a href="https://doi.org/10.1038/s41591-024-02852-8">Enhanced cholera surveillance to improve vaccination campaign efficiency</a>. <em>Nature Medicine</em>.</li>
+<li>Perez-Saez, J., Zheng, Q., Kaminsky, J., <strong>Zou, K.</strong>, et al. (2025). <a href="https://doi.org/10.1038/s41591-025-03847-9">Geographical shifting of cholera burden in Africa and its implications for disease control</a>. <em>Nature Medicine</em>.</li>
+<li>Hayashi, M., Boerger, S., <strong>Zou, K.</strong>, et al. (2022). <a href="https://doi.org/10.1371/journal.pwat.0000011">Shared water facilities and risk of COVID-19 in resource-poor settings: A transmission modelling study</a>. <em>PLOS Water</em>.</li>
+<li>Hayashi, M., Simon, S., <strong>Zou, K.</strong>, et al. (2025). <a href="https://doi.org/10.1111/risa.17633">Shared sanitation facilities and risk of respiratory virus transmission in resource-poor settings: A COVID-19 modeling case study</a>. <em>Risk Analysis</em>.</li>
+</ul>
+<h2 id="experience-highlights">Experience highlights</h2>
+<h3 id="the-pennsylvania-state-university-1">The Pennsylvania State University</h3>
+<p><strong>Ph.D. Student</strong> · August 2023–Present<br>
+State College, PA</p>
+<ul>
+<li>Developed a Universal Stochastic Differential Equations architecture integrating deep neural networks with a stochastic SEIR system for forecasting and inference. Embedded Deep Evidence Regression and a Zentropy-Driven learning algorithm to quantify two types of uncertainty in epidemic time series, and benchmarked performance against foundational models.</li>
+<li>Used convolution kernels to build a two-dimensional infectious disease transmission and vaccination simulation system in Python, completing hundreds of agent-based model runs within seconds. Co-optimized global and local vaccination strategies to minimize infections and administration costs.</li>
+<li>Developed a daily stochastic SIRV system with 135 age groups in C++, completing multiple hundred-year simulations within two seconds. Formulated immunization programs mathematically and evaluated a novel immunization strategy.</li>
+</ul>
+<h3 id="johns-hopkins-university">Johns Hopkins University</h3>
+<p><strong>Research Data Analyst</strong> · July 2021–May 2023<br>
+Baltimore, MD</p>
+<ul>
+<li>Improved a continental cholera spatial-mapping pipeline, automating data extraction, aggregation, covariate alignment, spatial smoothing, Bayesian inference, convergence analysis, and model diagnosis. Developed a continental risk map and contributed a report to GAVI to inform future cholera vaccination campaigns.</li>
+<li>Built a spatial modeling framework for clinical testing and cholera vaccination campaigns across Africa, optimizing testing and vaccination strategies against disease burden and economic costs. Developed an open-source R package and a reproducible workflow for parallel runs on high-performance computing clusters, reducing simulation time from weeks to under three days.</li>
+</ul>
+<h3 id="university-of-michigan-1">University of Michigan</h3>
+<p><strong>Research Assistant</strong> · May 2020–May 2021<br>
+Ann Arbor, MI</p>
+<ul>
+<li>Developed a 12-by-115 differential-equation system in Python, integrating distributed delays into COVID-19 progression and quarantine. Investigated how disease characteristics, quarantine duration, and compliance interact to inform public health policy.</li>
+<li>Optimized SEIR models in MATLAB, reducing runtime from more than four hours to two minutes. Presented a poster awarded first prize at the 2020 Epidemiology Poster Session.</li>
+<li>Debugged and improved a Python agent-based model of patients’ risky behaviors, incorporating SARS-CoV-2 shedding, droplet transmission and suspension, and virus inactivation.</li>
+</ul>
+<h2 id="technical-skills">Technical skills</h2>
+<p><strong>Programming:</strong> Python, C++, R, Julia, MATLAB, SQL, NetLogo, SAS, STATA</p>
+<p><strong>Frameworks and tools:</strong> PyTorch, SciPy, NumPy, Git, Linux</p>
+<p><strong>Areas:</strong> Deep Learning, Mathematical Modeling, Bayesian Inference, <span class="keep-together">Time-Series Forecasting</span>, Complex Systems</p></div> </article> </main> <footer class="site-footer"><span>Kaiyue Zou</span><a href="#main">Back to top ↑</a></footer> </div> </body></html>
