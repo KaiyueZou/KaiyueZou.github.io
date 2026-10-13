@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script data-theme-script>
+  (() => {
+    const key = 'portfolio-theme';
+    const valid = (value) => ['light', 'dark', 'system'].includes(value);
+    let theme = 'system';
+    try {
+      const saved = localStorage.getItem(key);
+      if (valid(saved)) theme = saved;
+    } catch { /* Storage is optional; the control still works. */ }
+    document.documentElement.dataset.theme = theme;
+    document.addEventListener('DOMContentLoaded', () => {
+      const select = document.getElementById('theme-choice');
+      const toggle = document.getElementById('theme-toggle');
+      if (!select || !toggle) return;
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const isDark = () => theme === 'dark' || (theme === 'system' && system.matches);
+      const updateControl = () => {
+        select.value = theme;
+        toggle.dataset.mode = isDark() ? 'dark' : 'light';
+        const label = isDark() ? 'Switch to light mode' : 'Switch to dark mode';
+        toggle.setAttribute('aria-label', label);
+        toggle.title = label;
+      };
+      const applyTheme = (value) => {
+        if (!valid(value)) return;
+        theme = value;
+        document.documentElement.dataset.theme = theme;
+        updateControl();
+        try { localStorage.setItem(key, theme); } catch { /* Keep working without storage. */ }
+      };
+      updateControl();
+      select.closest('.theme-control').hidden = false;
+      select.addEventListener('change', () => {
+        applyTheme(select.value);
+      });
+      toggle.addEventListener('click', () => applyTheme(isDark() ? 'light' : 'dark'));
+      system.addEventListener('change', updateControl);
+    }, { once: true });
+  })();
+</script><meta name="description" content="A watch-mounted optical air-sensor concept that combines particle sensing with checks for contaminated optical windows, explored through 3D models and animations."><title>A Watch Mounted Optical Air Sensor — Kaiyue Zou</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/_astro/_slug_.CTb6-LYG.css"></head> <body> <a class="skip-link" href="#main">Skip to content</a> <div class="shell"> <header class="site-header"> <a class="identity" href="/">Kaiyue Zou&#39;s Website</a> <div class="header-controls"> <nav aria-label="Main"><ul role="list"><li><a href="/#work">Selected Work</a></li><li><a href="/#about">About</a></li><li><a href="/#contact">Contact</a></li><li><a href="/research/">All Research Work</a></li><li><a href="/projects/">All Personal Projects</a></li><li><a href="/cv/">CV</a></li></ul></nav> <div class="theme-control" hidden> <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"> <svg class="theme-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"> <circle cx="12" cy="12" r="4"></circle> <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path> </svg> <svg class="theme-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"> <path d="M20.3 14.7A8.5 8.5 0 0 1 9.3 3.7a8.5 8.5 0 1 0 11 11Z"></path> </svg> </button> <select id="theme-choice" name="theme" aria-label="Color theme"> <option value="system">System</option> <option value="light">Light</option> <option value="dark">Dark</option> </select> </div> </div> </header> <main id="main" tabindex="-1"> <article class="detail"> <a data-work-return data-selected="true" class="back-link" href="/projects/">← All Personal Projects</a> <noscript><p><a class="back-link" href="/#work">← Selected Work</a></p></noscript> <script data-return-script>
+  (() => {
+    const link = document.querySelector('[data-work-return]');
+    if (link?.getAttribute('data-selected') === 'true' && new URLSearchParams(location.search).get('from') === 'selected') {
+      link.href = '/#work';
+      link.textContent = '← Selected Work';
+    }
+  })();
+</script> <header class="detail-header"> <p class="eyebrow">Project</p> <h1>A Watch Mounted Optical Air Sensor</h1>  <p class="lead">A watch-mounted optical air-sensor concept that combines particle sensing with checks for contaminated optical windows, explored through 3D models and animations.</p> <ul class="links" role="list"><li><a href="https://github.com/KaiyueZou/wearable-air-sensor-project">View project repository<span aria-hidden="true"> ↗</span></a></li></ul> </header>  <div class="media-gallery"><figure class="work-media"> <video controls muted loop playsinline preload="none" poster="/media/projects/wearable-air-sensor/watch-poster.jpg" aria-label="Inside the watch" data-loop-video> <source src="/media/projects/wearable-air-sensor/Watch_Sensor_Zoom.mp4" type="video/mp4">  <a href="/media/projects/wearable-air-sensor/Watch_Sensor_Zoom.mp4">Download Inside the watch</a> </video> <figcaption><span class="media-title">Inside the watch</span></figcaption> </figure><figure class="work-media"> <video controls muted loop playsinline preload="none" poster="/media/projects/wearable-air-sensor/sensor-poster.jpg" aria-label="A tour of the optical sensor" data-loop-video> <source src="/media/projects/wearable-air-sensor/Sensor_360_Labeled.mp4" type="video/mp4">  <a href="/media/projects/wearable-air-sensor/Sensor_360_Labeled.mp4">Download A tour of the optical sensor</a> </video> <figcaption><span class="media-title">A tour of the optical sensor</span></figcaption> </figure></div> <div class="prose"><h2 id="overview">Overview</h2>
+<p>I’m exploring how a watch could measure airborne particles close to its wearer. This concept places a shallow, open air channel at the watch’s upper edge, with two lasers and two cameras protected behind sealed windows. One laser illuminates particles; the cameras also inspect the windows for contamination. Closely timed laser-on and laser-off exposures reduce ambient-light interference, while repeated measurements build a more useful reading.</p>
+<p>The intended output is a local particulate estimate or trend, accompanied by a measurement-quality indicator. This is an independent design study inspired by the Apple Watch form factor. The Blender animation explains the proposed mechanism; it does not demonstrate measurement accuracy, production fit, water resistance, or laser safety.</p>
+<h2 id="outline">Outline</h2>
+<ul>
+<li><a href="#the-physical-layout">The physical layout</a></li>
+<li><a href="#rejecting-ambient-light">Rejecting ambient light</a></li>
+<li><a href="#taking-multiple-measurements">Taking multiple measurements</a></li>
+<li><a href="#checking-both-optical-windows">Checking both optical windows</a></li>
+<li><a href="#separating-useful-light-from-reflections">Separating useful light from reflections</a></li>
+<li><a href="#air-exchange-and-wrist-motion">Air exchange and wrist motion</a></li>
+<li><a href="#from-scattered-light-to-a-particulate-estimate">From scattered light to a particulate estimate</a></li>
+<li><a href="#operating-states-and-wearable-integration">Operating states and wearable integration</a></li>
+<li><a href="#other-approaches-considered">Other approaches considered</a></li>
+<li><a href="#what-needs-to-be-tested">What needs to be tested</a></li>
+<li><a href="#how-to-read-the-animation">How to read the animation</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+<h2 id="the-physical-layout">The physical layout</h2>
+<p>The sensing recess sits at the 12 o’clock edge of the watch. It is shallow and open at both ends so ambient air can pass through without entering the electronics enclosure. Sealed window facets, W1 and W2, separate the exposed channel from the dry optical compartments.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Component</th><th>Proposed role</th></tr></thead><tbody><tr><td>L1</td><td>Main laser, illuminating the air through W1</td></tr><tr><td>W1</td><td>Transmitter-side protective window</td></tr><tr><td>C1</td><td>Camera observing L1’s illuminated footprint on W1</td></tr><tr><td>W2</td><td>Receiver-side protective window</td></tr><tr><td>C2</td><td>Camera collecting particle-scattered light through W2 and inspecting W2 in a separate exposure</td></tr><tr><td>L2</td><td>Auxiliary laser illuminating W2 for its diagnostic check</td></tr><tr><td>Beam trap</td><td>Shielded absorber receiving the main beam after it passes through W2</td></tr></tbody></table>
+<p>The main route is <strong>L1 → W1 → exposed air → W2 → absorbing trap</strong>. C2 looks off-axis at a selected airborne region along that beam. Its particle-measurement region excludes the bright beam-interception spot on W2 and the downstream trap.</p>
+<p>An opaque divider separates the internal compartments. Baffles and receiver shielding limit unwanted paths, while the exposed windows remain accessible for cleaning. The model’s near-vertical, reverse-raked window facets refine the original sloping recess, with the aim of reducing an obvious upward reflection path. Their final angles still require optical analysis.</p>
+<figure class="work-media"> <div class="model-shell" data-model-shell> <div class="model-stage" data-model-stage> <img src="/media/projects/wearable-air-sensor/sensor-poster.jpg" alt="Explore the sensor assembly" loading="lazy" width="960" height="640"> </div> <button type="button" class="media-button" data-model-load data-model-src="/media/projects/wearable-air-sensor/Air_Sensor_Latest.glb" data-model-poster="/media/projects/wearable-air-sensor/sensor-poster.jpg" data-model-title="Explore the sensor assembly" hidden>Explore the 3D model</button> <p class="media-help">Drag to rotate; scroll or pinch to zoom. Keyboard: arrow keys rotate, Page Up / Page Down zoom.</p> <p role="status" data-model-status></p> <a href="/media/projects/wearable-air-sensor/Air_Sensor_Latest.glb" download>Download 3D model (GLB)</a> </div> <figcaption><span class="media-title">Explore the sensor assembly</span><span>Enlarged particles and colored paths explain the concept; they do not establish optical performance or safety.</span></figcaption> </figure>
+<h2 id="rejecting-ambient-light">Rejecting ambient light</h2>
+<p>An exposed channel sees sunlight and room lighting as well as the sensor’s own illumination. The proposed acquisition therefore contrasts closely spaced exposures:</p>
+<ol>
+<li><strong>Laser off:</strong> record the ambient background with both lasers off.</li>
+<li><strong>L1 on:</strong> record while the main laser is emitting.</li>
+<li><strong>Subtract:</strong> compare matched exposures to estimate the additional light associated with L1. This cancels the ambient component only to the extent that it stays similar between exposures; changing background light can leave residuals.</li>
+</ol>
+<p>Scattered light must be collected during the laser pulse. Recording only after the pulse has ended would miss ordinary elastic scattering. Rapid source modulation and synchronized detection are established techniques for reducing ambient interference. <a href="https://www.analog.com/en/resources/technical-articles/optimizing-precision-photodiode-sensor-circuit-design.html">Analog Devices explains this approach</a>.</p>
+<p>A balanced <strong>off–on–on–off</strong> group is another candidate: averaging the two on exposures and subtracting the averaged off exposures can suppress approximately linear background drift when timing and exposure settings are matched. The actual sequence must accommodate detector settling, lighting flicker, and changing wrist orientation.</p>
+<p>Subtraction has limits. Laser-induced window glare and housing reflections also appear only during the on exposure, so they survive. Ambient photon noise remains, and saturated measurements cannot be recovered by subtraction. <a href="https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/ssd/si_pd_kspd9001e.pdf">Hamamatsu’s photodiode technical note</a> describes the photocurrent-dependent shot noise behind this limitation.</p>
+<p>The proposed hardware therefore also needs narrowband filtering around the selected laser wavelength, restricted collection optics, suitable detector headroom, and an explicit overbright or saturation flag.</p>
+<h2 id="taking-multiple-measurements">Taking multiple measurements</h2>
+<p>Each reported reading would combine multiple synchronized exposure groups over an acquisition interval. This can improve repeatability and provide opportunities to identify inconsistent or corrupted samples. It also allows window checks to be interleaved with particle measurements.</p>
+<p>There are two separate timing choices:</p>
+<ul>
+<li><strong>Within a reading:</strong> pulse timing, exposure length, diagnostic phases, and averaging.</li>
+<li><strong>Between readings:</strong> how often to wake the sensing system, balancing battery use against missed short pollution events.</li>
+</ul>
+<p>Shorter pulses reduce the received signal at fixed peak power. More pulses can improve noise averaging, but do not guarantee more independent particle observations: several exposures might see the same particle or the same poorly refreshed air. Acquisition duration and sampling independence must be measured rather than inferred from frame count.</p>
+<h2 id="checking-both-optical-windows">Checking both optical windows</h2>
+<p>The revised design checks both exposed optical paths. A deposit on W1 matters before it blocks the beam completely: it can attenuate, redirect, defocus, or scatter the outgoing light. Contamination on W2 can similarly alter the collected signal.</p>
+<p>The proposed diagnostic sequence is:</p>
+<ol>
+<li><strong>W1 check:</strong> C1 observes the relevant illuminated footprint while L1 is on, comparing its spatial pattern and intensity with a clean baseline.</li>
+<li><strong>W2 check:</strong> L1 is off; L2 illuminates W2 and C2 records a separate diagnostic exposure, with its own background reference and appropriate gain.</li>
+<li><strong>Quality decision:</strong> compare both diagnostics with experimentally validated acceptance limits.</li>
+</ol>
+<p>Imaging could distinguish contamination within a critical optical footprint from a deposit elsewhere. Full cameras are not mandatory, however: small segmented detectors or photodiodes may suffice if spatial detail adds little value.</p>
+<p>C2’s two jobs remain an engineering question. Collecting weak particle scattering and inspecting a nearby window may need different focus, gain, exposure, or collection paths. A selected image region alone cannot guarantee separation from glare. The physical baffle must also preserve the required diagnostic view of W2.</p>
+<p>The initial purpose is <strong>acceptance, rejection, and a cleaning prompt</strong>. A reflected “dirt signal” does not uniquely reveal transmission loss or measurement error. An absorbing film, reflective dust, and a clear droplet can produce very different relationships between diagnostic return and particle sensitivity. Numerical stain compensation would require separate validation across those conditions. A clean-looking diagnostic is not automatically proof of an unaffected optical path.</p>
+<p>L1 and L2 are intended to operate in separate time slots at the same wavelength. Their different animation colors identify functions. Separate wavelengths would introduce another calibration question. L2’s power can be chosen for its own diagnostic exposure rather than made arbitrarily weak to avoid a simultaneous particle measurement.</p>
+<h2 id="separating-useful-light-from-reflections">Separating useful light from reflections</h2>
+<p>The beam trap must absorb the transmitted main beam behind W2; transparent glass itself is not a beam stop. The receiver’s useful view should avoid the trap and direct window-interception spot.</p>
+<p>Proposed refinements include a receiver lens and field stop, wavelength-appropriate coatings, opaque isolation, and surfaces characterized at the actual laser wavelength. A surface that looks black in visible light may still reflect strongly at another wavelength. Internal separation also cannot remove every stray path through the exposed channel.</p>
+<p>Keeping the main beam below the rim is helpful, but reflected light, window contamination, and water can change accessible emission. The complete optical assembly needs laser-safety assessment. The model specifies no validated power, wavelength, divergence, tolerance, or safety classification.</p>
+<h2 id="air-exchange-and-wrist-motion">Air exchange and wrist motion</h2>
+<p>The open-through channel is intended to encourage passive sample renewal while avoiding a deep pocket that retains air, droplets, or deposits. No fan is assumed, and illustrated particle motion does not establish constant flow.</p>
+<p>Motion sensors could request additional measurements after wrist movement or a change of environment. They cannot establish local airflow: orientation, wind, sleeves, the wrist, and recirculation around the housing all matter. A stationary watch can encounter moving air; a moving watch can remain sheltered.</p>
+<p>A sensible candidate schedule would retain occasional stationary readings, add motion-triggered acquisitions, allow each acquisition to finish, and defer measurements during known invalid conditions. Recording only active periods would leave a selectively sampled history that could miss exposure while sitting or resting.</p>
+<p>If the chosen measurement method requires air velocity, it needs optical velocity estimation, characterized flow, or another validated sampling model. An accelerometer trigger cannot substitute for that information.</p>
+<h2 id="from-scattered-light-to-a-particulate-estimate">From scattered light to a particulate estimate</h2>
+<p>This optical channel targets particles. It does not provide a complete measurement of gaseous pollutants. A PM2.5 value would be an inferred mass concentration, not a direct weighing of collected material. Optical sensor response and environmental influences require calibration; <a href="https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P1017AWL.TXT">EPA’s Enhanced Air Sensor Guidebook</a> provides relevant background.</p>
+<p>Two processing routes remain open:</p>
+<ul>
+<li><strong>Particle counting:</strong> detect individual events and relate them to detection efficiency and effective sampled air volume.</li>
+<li><strong>Bulk scattering:</strong> infer concentration from aggregate scattered light in a defined optical volume, using a calibrated response.</li>
+</ul>
+<p>Either route must address particle size, composition, optical properties, and representative sampling. Humidity can change airborne particles as well as wet the windows; these are separate effects. Ambient temperature and humidity sensing near the channel would be useful, with placement that limits body and electronics heating.</p>
+<p>The first defensible output would describe conditions at the wrist. Interpreting it as inhaled exposure requires comparison with a breathing-zone reference.</p>
+<h2 id="operating-states-and-wearable-integration">Operating states and wearable integration</h2>
+<p>A proposed user interface would distinguish <strong>acquiring</strong>, <strong>valid reading</strong>, <strong>unavailable</strong>, and <strong>clean the windows</strong>, with a timestamp and quality information. Invalid or stale data should not silently appear as a current low-pollution reading.</p>
+<p>Immersion should suspend air measurements. After drainage and drying, both window checks must pass before measurements resume. Manual wiping is the initial cleaning approach; the concept includes no demonstrated automatic cleaning mechanism.</p>
+<p>The watch could supply processing, logging, display, connectivity, and motion context, but this design calls for dedicated optical hardware. Reusing existing health sensors or iPhone depth hardware has not been demonstrated here as a software-only route.</p>
+<p>Packaging must still accommodate seals, electronics, thermal management, optical tolerances, and battery cost. Fanless operation does not imply negligible power, especially with two imaging receivers. An optional source-monitor photodiode could track laser-output drift, but one placed before W1 would not detect transmission loss on W1 itself.</p>
+<h2 id="other-approaches-considered">Other approaches considered</h2>
+<p>My original alternative placed the optics in a darker speaker-adjacent cavity, using speaker motion to exchange air and potentially clean the windows. That remains a separate experiment: an acoustic opening does not establish representative particle transport, and oscillation does not automatically provide fresh samples. Apple documents <a href="https://support.apple.com/en-au/108352">speaker water ejection using tones</a>; this does not demonstrate cleaning of optical-window oil, salt, or dust. A purpose-built air mover or window-coupled actuator would need its own tests.</p>
+<p>A commercial comparison is <a href="https://www.bosch-sensortec.com/en/products/environmental-sensors/particulate-matter-sensor/bmv080">Bosch’s BMV080</a>, a compact fanless sensor. Its <a href="https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmv080-ds000.pdf">datasheet</a> describes particle counts and relative particle velocities in free space. This is a different optical architecture; its performance cannot be assigned to this recess design.</p>
+<p>Bosch’s <a href="https://www.bosch-sensortec.com/en/applications-solutions/wearables">wearables page</a> also shows an exploded <strong>smartwatch</strong> illustration and animation identifying the BMV080 for PM2.5 monitoring. I reference it as Bosch’s smartwatch application example: the page does not identify a retail watch model or document a working hardware demonstrator.</p>
+<p>Apple’s <a href="https://patents.google.com/patent/US10788308B2/en">portable particulate-sensor patent</a> and <a href="https://patents.google.com/patent/US11680788B2/en">contamination-detection patent</a> also explore external sensing and identifying unwanted returns. They are useful technical references, not evidence that this concept is new, validated, or planned for a future Apple product.</p>
+<h2 id="what-needs-to-be-tested">What needs to be tested</h2>
+<p>The next useful step is a larger bench prototype, before watch-scale integration:</p>
+<ul>
+<li><strong>Optical separation:</strong> filtered air with clean and dirty windows, isolating false signals from the device itself.</li>
+<li><strong>Sensitivity:</strong> known particles, low concentrations, and different aerosol types, including loss of signal through dirty optics.</li>
+<li><strong>Lighting:</strong> direct sun, changing angles, shade, and flickering indoor light.</li>
+<li><strong>Contamination:</strong> W1 alone, W2 alone, then both; fingerprints, sunscreen, dust, salt residue, and droplets.</li>
+<li><strong>Sampling:</strong> still air, controlled flow, wrist-like movement, different orientations, and sleeves.</li>
+<li><strong>Recovery and endurance:</strong> wetting, drying, cleaning, temperature changes, and repeated use.</li>
+<li><strong>Energy and availability:</strong> measurement schedules, response time, missed peaks, and the fraction of time readings remain valid.</li>
+</ul>
+<p>Calibration and diagnostic thresholds should be evaluated on independent test cases, with a suitable reference instrument. Report bias, repeatability, response and recovery time, rejection reasons, and energy per useful reading. The goal is to establish when the sensor can provide a trustworthy result and when it should withhold one.</p>
+<h2 id="how-to-read-the-animation">How to read the animation</h2>
+<p>The 174-second mechanism film illustrates structure, clean-window particle sensing, contamination of both windows, separate inspection phases, rejection, cleaning, and rechecking. The shorter structural GIFs show the layout rather than this full sequence. Neither depicts a calibrated threshold or proves the optical arrangement works.</p>
+<p>Mint represents primary illumination, amber the W2 diagnostic, and blue camera collection paths. Particles are enlarged. The outlined air region is illustrative, not a calibrated sampling volume. Faint dashed routes explain paths hidden by opaque hardware; they do not show light passing through solid parts. Timing is slowed for explanation.</p>
+<p>The cutaway removes housing sections for visibility. Filters, focusing arrangements, timing electronics, calibration software, sealing performance, and manufacturing details remain development work. This is a concept visualization, not manufacturer CAD, medical equipment, or a certified laser assembly.</p>
+<figure class="work-media"> <video controls playsinline preload="none" poster="/media/projects/wearable-air-sensor/mechanism-poster.jpg" aria-label="How the air sensor system works"> <source src="/media/projects/wearable-air-sensor/Sensor_Mechanism_Panorama_174s.mp4" type="video/mp4"> <track kind="captions" src="/media/projects/wearable-air-sensor/captions.vtt" srclang="en" label="English" default> <a href="/media/projects/wearable-air-sensor/Sensor_Mechanism_Panorama_174s.mp4">Download How the air sensor system works</a> </video> <figcaption><span class="media-title">How the air sensor system works</span></figcaption> </figure>
+<h2 id="references">References</h2>
+<p>Existing patents, sensor products, and smartwatch application examples are part of the context for this design study. These references acknowledge that work and the technical guidance cited above. My proposed layout and animation remain an unvalidated concept.</p>
+<ol>
+<li><strong>Bosch Sensortec. <a href="https://www.bosch-sensortec.com/en/applications-solutions/wearables">Sensing solutions for wearables</a>.</strong> Smartwatch application illustration and <a href="https://www.bosch-sensortec.com/media/boschsensortec/wearables/res/wearables_video.mp4">embedded animation</a> featuring the BMV080 particulate sensor. This is the smartwatch example discussed above; the page does not establish a retail smartwatch product.</li>
+<li><strong>Bosch Sensortec. <a href="https://www.bosch-sensortec.com/en/products/environmental-sensors/particulate-matter-sensor/bmv080">Particulate matter sensor BMV080</a>.</strong> Existing commercial sensor product used for comparison with the proposed optical recess.</li>
+<li><strong>Bosch Sensortec. <a href="https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmv080-ds000.pdf">BMV080 Ultra-mini Particulate Matter Sensor — Datasheet</a>.</strong> Revision 1.4, August 2025; document BST-BMV080-DS000-12, section 1.3. Describes the fanless measurement principle using particle counts and relative particle velocities in free space.</li>
+<li><strong>Apple Inc. <a href="https://patents.google.com/patent/US10788308B2/en">Particulate matter sensors for portable electronic devices</a>.</strong> US10788308B2, granted September 29, 2020. Published patent reference for compact, external particulate sensing.</li>
+<li><strong>Apple Inc. <a href="https://patents.google.com/patent/US11680788B2/en">Handling obstructions and transmission element contamination for self-mixing particulate matter sensors</a>.</strong> US11680788B2, granted June 20, 2023. Published patent reference for detecting obstructions and contaminated optical transmission elements.</li>
+<li><strong>Luis Orozco, Analog Devices. <a href="https://www.analog.com/en/resources/technical-articles/optimizing-precision-photodiode-sensor-circuit-design.html">Optimizing Precision Photodiode Sensor Circuit Design</a>.</strong> August 1, 2014. Background on modulation and synchronized detection for reducing ambient-light interference.</li>
+<li><strong>Hamamatsu Photonics. <a href="https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/ssd/si_pd_kspd9001e.pdf">Si photodiodes</a>, technical note.</strong> Section 2-4, Noise characteristics. Background on photocurrent-dependent shot noise.</li>
+<li><strong>U.S. Environmental Protection Agency. <a href="https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P1017AWL.TXT">The Enhanced Air Sensor Guidebook</a>.</strong> EPA/600/R-22/213, September 2022. Background on sensor performance, environmental influences, collocation, correction, and data quality.</li>
+<li><strong>Apple Support. <a href="https://support.apple.com/en-au/108352">How to use Water Lock and eject water from your Apple Watch</a>.</strong> Published September 19, 2026. Documents speaker water ejection using tones, the limited comparison used in the alternative cavity discussion.</li>
+</ol>
+<aside class="project-disclaimer" aria-labelledby="project-disclaimer-title">
+<h2 id="project-disclaimer-title">Disclaimer</h2>
+<p>This is an independent, unvalidated design study. The models and animations illustrate a proposed mechanism; they do not establish measurement accuracy, laser safety, water resistance, or production readiness. This concept should not be relied on for health or safety decisions.</p>
+<p>Manufacturer illustrations, products, and patent disclosures are cited for context. Their inclusion does not imply affiliation, endorsement, or validation of this design, or a claim of novelty. Third-party materials remain subject to their respective rights and licenses.</p>
+<p>Sources checked October 13, 2026.</p>
+</aside></div> <script data-loop-script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('video[data-loop-video]').forEach((video) => {
+    let visible = false;
+    let pausedByUser = false;
+    let systemPause = false;
+    video.muted = true;
+    const pause = () => {
+      if (!video.paused) { systemPause = true; video.pause(); }
+    };
+    const sync = () => {
+      if (!visible || document.hidden || reduced.matches) { pause(); return; }
+      if (!pausedByUser) video.play().catch(() => {});
+    };
+    video.addEventListener('pause', () => {
+      if (systemPause) systemPause = false;
+      else pausedByUser = true;
+    });
+    video.addEventListener('play', () => { pausedByUser = false; });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: .25 }).observe(video);
+    }
+    document.addEventListener('visibilitychange', sync);
+    reduced.addEventListener('change', sync);
+  });
+})();
+</script> <script data-model-script>
+(() => {
+  let runtime;
+  document.querySelectorAll('[data-model-shell]').forEach((shell) => {
+    const button = shell.querySelector('[data-model-load]');
+    const status = shell.querySelector('[data-model-status]');
+    const poster = shell.querySelector('[data-model-stage] img').cloneNode(true);
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      status.textContent = 'Loading interactive model…';
+      try {
+        runtime ??= import('/media/vendor/model-viewer.min.js').catch((error) => { runtime = undefined; throw error; });
+        await runtime;
+        const viewer = document.createElement('model-viewer');
+        viewer.setAttribute('src', button.dataset.modelSrc);
+        viewer.setAttribute('poster', button.dataset.modelPoster);
+        viewer.setAttribute('alt', button.dataset.modelTitle);
+        viewer.setAttribute('camera-controls', '');
+        viewer.setAttribute('touch-action', 'pan-y');
+        viewer.setAttribute('shadow-intensity', '1');
+        viewer.setAttribute('loading', 'eager');
+        viewer.setAttribute('tabindex', '0');
+        viewer.addEventListener('load', () => { status.textContent = 'Model ready.'; viewer.focus(); }, { once: true });
+        viewer.addEventListener('error', () => {
+          status.textContent = 'The interactive model could not load. You can still view the illustration or download the model.';
+          shell.querySelector('[data-model-stage]').replaceChildren(poster.cloneNode(true));
+          button.hidden = false; button.disabled = false;
+        }, { once: true });
+        shell.querySelector('[data-model-stage]').replaceChildren(viewer);
+        button.hidden = true;
+      } catch {
+        status.textContent = 'The interactive model could not load. Use the illustration or download link instead.';
+        button.disabled = false;
+      }
+    });
+  });
+})();
+</script> </article> </main> <footer class="site-footer"><span>Kaiyue Zou</span><a href="#main">Back to top ↑</a></footer> </div> </body></html>
