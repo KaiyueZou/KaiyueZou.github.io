@@ -1,100 +1,267 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="description" content="Two hikers stay a fixed distance apart on nested loops. Explore a smooth flower-shaped trail where the inner hiker walks farther, and see exactly when geometry forces the opposite result.">
-<title>The constant-distance hike · Kaiyue Zou</title>
-<style>:root {
-  color-scheme: light dark;
-  --paper:#f6f5f0; --card:#fdfcf8; --ink:#222b29; --muted:#53605a; --line:#cecfc4;
-  --green:#285d50; --inner:#ce600d; --outer:#103b2e; --rod:#58636b; --tint:#e7ede5; --map:#f3f5ed;
-  --guide:#a1afa5; --grid:rgba(57,86,69,.06);
-  --serif:Georgia,"Times New Roman",serif;
-  font:100% / 1.58 system-ui,-apple-system,"Segoe UI",sans-serif;
+<!DOCTYPE html><html lang="en"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script data-theme-script>
+  (() => {
+    const key = 'portfolio-theme';
+    const valid = (value) => ['light', 'dark', 'system'].includes(value);
+    let theme = 'system';
+    try {
+      const saved = localStorage.getItem(key);
+      if (valid(saved)) theme = saved;
+    } catch { /* Storage is optional; the control still works. */ }
+    document.documentElement.dataset.theme = theme;
+    document.addEventListener('DOMContentLoaded', () => {
+      const select = document.getElementById('theme-choice');
+      const toggle = document.getElementById('theme-toggle');
+      if (!select || !toggle) return;
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const isDark = () => theme === 'dark' || (theme === 'system' && system.matches);
+      const updateControl = () => {
+        select.value = theme;
+        toggle.dataset.mode = isDark() ? 'dark' : 'light';
+        const label = isDark() ? 'Switch to light mode' : 'Switch to dark mode';
+        toggle.setAttribute('aria-label', label);
+        toggle.title = label;
+      };
+      const applyTheme = (value) => {
+        if (!valid(value)) return;
+        theme = value;
+        document.documentElement.dataset.theme = theme;
+        updateControl();
+        try { localStorage.setItem(key, theme); } catch { /* Keep working without storage. */ }
+      };
+      updateControl();
+      select.closest('.theme-control').hidden = false;
+      select.addEventListener('change', () => {
+        applyTheme(select.value);
+      });
+      toggle.addEventListener('click', () => applyTheme(isDark() ? 'light' : 'dark'));
+      system.addEventListener('change', updateControl);
+    }, { once: true });
+  })();
+</script><meta name="description" content="Two hikers stay a fixed distance apart as they walk nested loops. Change the shape of the inner trail to see how either hiker can walk farther, or how their laps can tie."><title>The constant-distance hike — Kaiyue Zou</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><style>/* Geometry has its own diagram colors. Text and navigation use the portfolio palette. */
+.hike-article {
+  --card: color-mix(in srgb, var(--paper), var(--ink) 2%);
+  --tint: color-mix(in srgb, var(--paper), var(--accent) 9%);
+  --map: color-mix(in srgb, var(--paper), var(--accent) 3%);
+  --grid: color-mix(in srgb, var(--accent) 9%, transparent);
+  --guide: color-mix(in srgb, var(--ink) 42%, var(--paper));
+  --inner: #b5520c;
+  --outer: #245b48;
+  --rod: var(--muted);
+  overflow-wrap: break-word;
 }
-@media (prefers-color-scheme:dark) {
-  :root {--paper:#181e1b;--card:#222a25;--ink:#f0f0e5;--muted:#bec8be;--line:#47534a;
-    --green:#8bd1b5;--inner:#ffcf94;--outer:#34865f;--rod:#b0bdc4;--tint:#2c3a30;--map:#202a24;--guide:#718579;--grid:rgba(178,201,184,.07)}
+
+:root[data-theme='dark'] .hike-article {
+  --inner: #ffbd80;
+  --outer: #6fbe96;
 }
-*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink)}
-button,input,select{font:inherit} button,select,summary,label,input[type=range]{cursor:pointer} input,select,button{accent-color:var(--green)} [hidden]{display:none!important}
-a{color:var(--green);text-underline-offset:.21em;text-decoration-thickness:1px} a:hover{text-decoration-thickness:2px}
-:focus-visible{outline:3px solid var(--green);outline-offset:3px}
-h1,h2,h3,p,figure{margin:0} h1,h2,h3{font-family:var(--serif);font-weight:normal;line-height:1.13;text-wrap:balance}
-h1{font-size:clamp(2.8rem,5.6vw,5.1rem);letter-spacing:-.055em;max-width:10.5em}
-h2{font-size:clamp(2rem,3.6vw,3.05rem);letter-spacing:-.04em} h3{font-size:clamp(1.42rem,2.2vw,1.9rem);letter-spacing:-.027em}
-p+p{margin-top:.8rem} strong,b{font-weight:650}
-.wrap{width:min(1160px,100% - 80px);margin:auto}.skip{position:absolute;left:1rem;top:-6rem;background:var(--card);padding:.7rem;z-index:3}.skip:focus{top:1rem}
-.mast{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line)}
-.mast .byline{font:1.38rem var(--serif);color:var(--ink);text-decoration:none}.mast>div{display:flex;gap:clamp(.75rem,2.6vw,2rem)}.mast>div a{font-size:.88rem}
-.hero{display:grid;grid-template-columns:1fr 1.04fr;align-items:center;gap:clamp(2rem,5vw,5rem);padding:clamp(2.5rem,5vw,4.8rem) 0}
-.kicker{font-size:.7rem;line-height:1.4;text-transform:uppercase;letter-spacing:.15em;font-weight:700;color:var(--green);margin-bottom:.85rem}
-.lead{font-size:clamp(1.12rem,1.55vw,1.35rem);line-height:1.53;margin:1.35rem 0;}
-.answer{max-width:35rem;color:var(--muted);font-size:1.02rem}.answer strong{color:var(--ink)}.proof-link{display:inline-block;margin-top:1.35rem;font-weight:600}
-.hero-figure,.case{background:var(--card);border:1px solid var(--line);border-radius:12px;min-width:0}
-.hero-figure{overflow:hidden;align-self:center}.figure-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:1rem 1.25rem;border-bottom:1px solid var(--line)}.figure-head h2{font-size:clamp(1.2rem,2vw,1.52rem);letter-spacing:-.025em}
-.rod-key,.key{display:inline-flex;align-items:center;gap:.42rem}.rod-key{font-size:.82rem;white-space:nowrap;color:var(--muted)}.rod-key i{width:1.1rem;border-top:2px dashed var(--rod)}
-.hero-stage,.plot{background-color:var(--map);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
-.hero-stage .plot{background:transparent;height:clamp(225px,23vw,325px);border:0;border-radius:0}
-.hero-figure figcaption{padding:1.05rem 1.25rem 1.1rem}.hero-readings{display:grid;grid-template-columns:1fr 1fr;margin-bottom:1rem}.hero-readings>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:.2rem .68rem}
-.hero-readings>div+div{border-left:1px solid var(--line);padding-left:1rem}.hero-readings strong{font:clamp(1.6rem,2.8vw,2.23rem)/1 var(--serif);font-variant-numeric:lining-nums tabular-nums}
-.key{font-size:.86rem;font-weight:600;color:var(--ink)}.key:before{content:"";width:.56rem;height:.56rem;flex:none}
-.inner-key:before{background:var(--inner);border-radius:1px}.outer-key:before{background:var(--outer);border-radius:50%}
-figure .caption{margin-top:.55rem}.presets,.controls{margin:0;border:0;padding:0;min-width:0}.presets{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap}.presets legend{float:left;margin:0 .4rem 0 0;padding:.35rem 0;font-size:.84rem;color:var(--muted)}.presets label{position:relative}.presets input{position:absolute;width:1px;height:1px;opacity:0}.presets span{display:block;border:1px solid var(--line);border-radius:5px;padding:.26rem .66rem;font-size:.84rem}
-.presets input:checked+span{background:var(--green);color:var(--paper);border-color:var(--green);font-weight:650}.presets input:focus-visible+span{outline:3px solid var(--green);outline-offset:2px}
-.section{padding:clamp(2.3rem,4.5vw,3.8rem) 0;border-top:1px solid var(--line)}.section-head{margin-bottom:1.35rem}.section-head p:not(.kicker){margin-top:.85rem;color:var(--muted);max-width:70ch}
-.rule-columns,.story-grid,.variation-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem 2rem}.note{background:var(--tint);border-left:3px solid var(--green);padding:.8rem 1.1rem;margin:1.2rem 0 1.5rem}
-table{border-collapse:collapse;width:100%;font-size:.92rem;line-height:1.5}caption{text-align:left;font:1.38rem/1.3 var(--serif);color:var(--ink);margin-bottom:.65rem} th,td{text-align:left;vertical-align:top;padding:.7rem .9rem;border-bottom:1px solid var(--line)} thead th{background:var(--tint)} th span{display:block;color:var(--muted);font-weight:400;font-size:.83rem}tbody th{width:18%} .table-wrap thead th:not(:first-child){width:41%}
-.caption{color:var(--muted);font-size:.9rem;line-height:1.5}.table-wrap+.caption{margin-top:.7rem}
-.map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;align-items:stretch;margin-bottom:1.2rem}
-.case{padding:clamp(1rem,2vw,1.5rem)}.case>h3{margin-bottom:.7rem}.case>p{margin:.6rem 0}.case p:last-child{margin-bottom:0}
-.map-grid .case{display:grid;grid-template-rows:auto 1fr auto auto auto auto;align-content:start;align-items:start}.map-grid .case>p:first-of-type{margin:0 0 1rem}
-.plot{display:block;width:100%;height:215px;border:1px solid var(--line);border-radius:6px}.variation-grid .plot{height:235px;margin-top:.7rem}
-.geom path{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.trail-inner,.trail-inner-back{stroke:var(--inner);stroke-width:2.5px}.trail-outer,.trail-outer-back{stroke:var(--outer);stroke-width:2.5px}
-.trail-inner-back,.trail-outer-back{opacity:.48;stroke-dasharray:4 4}.geom .trail-guide{stroke:var(--guide);stroke-width:1.25px}
-.geom .rod{stroke:var(--rod);stroke-width:2.2px;stroke-dasharray:4 4}.geom .right-angle{stroke:var(--rod);stroke-width:1.35px}
-.geom .inner-dot,.geom .outer-dot{stroke:var(--card);stroke-width:1.5px;vector-effect:non-scaling-stroke}
-.inner-dot{fill:var(--inner)}.outer-dot{fill:var(--outer)}
-.transit{display:flex;gap:.55rem;align-items:center;padding:.35rem 0 .1rem}.hero-stage .transit{padding:.35rem 1.25rem .85rem}
-.transit button{flex:none;display:inline-flex;justify-content:center;align-items:center;gap:.3rem;background:var(--card);color:var(--green);border:1px solid var(--line);border-radius:5px;font-size:.8rem;min-width:5em;min-height:2.1rem;padding:.2rem .55rem}.transit button:hover{border-color:var(--green)}
-.transit .scrub{display:flex;align-items:center;gap:.43rem;flex:1;min-width:0}.scrub>span,.transit output{font-size:.74rem;color:var(--muted)}.transit output{min-width:3.1em;text-align:right;font-variant-numeric:tabular-nums}.transit input{flex:1;width:4rem;min-width:0;min-height:2rem}
-.metrics{display:flex;flex-wrap:wrap;gap:.1rem 1.2rem;font-size:.92rem;font-variant-numeric:tabular-nums}.metrics .key b{font-weight:700}
-details{border-top:1px solid var(--line);margin-top:1.1rem}summary{color:var(--green);font-weight:600;padding:.8rem 0}.proof{background:var(--card);padding:0 1rem;border:1px solid var(--line);border-radius:6px;margin-top:.6rem}.proof p{max-width:90ch}.proof[open],.explainer[open]{padding-bottom:.95rem}.explainer p,details p{margin:.65rem 0 0}
-.eq{background:var(--tint);border-radius:4px;font:1.06rem/1.7 var(--serif);padding:.6rem .9rem;margin:.8rem 0;overflow-wrap:anywhere}
-.story-grid{grid-template-columns:1.3fr 1fr;gap:1.2rem 2.4rem;align-items:start;margin-bottom:1.3rem}.flower-table{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem}.flower-table td,.flower-table th{padding:.4rem .6rem}.flower-table a{display:inline-block;margin-top:.75rem;font-size:.86rem}
-.variation-grid{gap:1rem;align-items:start}.controls{margin-top:.8rem;display:flex;align-items:center;gap:.45rem .75rem;flex-wrap:wrap;font-size:.88rem;color:var(--ink)}.controls legend{font-weight:600;padding:0}.controls select{padding:.4rem;max-width:100%;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:5px}.controls output{font-variant-numeric:tabular-nums}.controls input[type=range]{max-width:100%}
-footer{border-top:1px solid var(--line);padding:1.6rem 0 3rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;font-size:.86rem}footer>div>a{display:block;margin-bottom:.3rem}.js-only{display:none}html.js .presets{display:flex}
-@media (max-width:950px){.wrap{width:min(100% - 48px,900px)}.map-grid{gap:.65rem}.map-grid .case{padding:1rem}.map-grid .plot{height:175px}.map-grid .transit{gap:.3rem}.map-grid .scrub>span{display:none}}
-@media (max-width:760px){.hero{grid-template-columns:1fr;gap:1.55rem}.hero-copy{max-width:40rem}.hero h1{max-width:12em}.hero-stage .plot{height:270px}.hero-figure{width:100%;max-width:540px;margin:0 auto}.map-grid{grid-template-columns:1fr}.map-grid .case{display:block}.map-grid .plot{height:220px}.map-grid .scrub>span{display:inline}.variation-grid{grid-template-columns:1fr}.rule-columns,.story-grid{grid-template-columns:1fr;gap:.85rem}.section-head h2{max-width:18em}.hero-readings>div{justify-content:flex-start}.map-grid .case>p:first-of-type{margin:0 0 .7rem}}
-@media (max-width:480px){.wrap{width:calc(100% - 32px)}.mast{min-height:54px;gap:.2rem}.mast .byline{font-size:1.14rem}.mast>div{gap:.55rem}.mast>div a{font-size:.74rem}.hero{padding-top:2rem}.figure-head,.hero-figure figcaption{padding:.85rem}.hero-stage .plot{height:238px}.hero-stage .transit{padding:.15rem .85rem .55rem}.figure-head h2{font-size:1.22rem}.rod-key{font-size:.73rem}.hero-readings{margin-bottom:.7rem}.presets legend{float:none}.table-wrap th,.table-wrap td{padding:.45rem .35rem;font-size:.8rem;overflow-wrap:break-word}.table-wrap th span{font-size:.72rem}.section{padding:2.3rem 0}footer{flex-direction:column}}
-@media print{.wrap{width:100%}.mast>div,.transit,.presets,.controls,.skip,.proof-link,footer>a,.flower-table a{display:none!important}.hero,.story-grid,.variation-grid,.map-grid{display:block}.hero-figure,.case{break-inside:avoid;margin:.5rem 0}.hero-stage .plot,.plot,.variation-grid .plot{height:165px}.section{padding:1rem 0}.hero h1{font-size:2.4rem}.kicker{margin-bottom:.4rem}body{background:#fff;color:#111}.geom path,.geom circle,.geom rect{print-color-adjust:exact}}
-html:not(.js) .controls{display:none}
-@supports (grid-template-rows:subgrid){
-  @media (min-width:761px){
-    .map-grid{row-gap:0}
-    .map-grid .case{grid-row:span 6;grid-template-rows:subgrid;row-gap:0}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .hike-article {
+    --inner: #ffbd80;
+    --outer: #6fbe96;
   }
 }
-</style>
-</head>
-<body id="top">
-<a class="skip" href="#main">Skip to the puzzle</a>
-<div class="wrap">
-<nav class="mast" aria-label="Page navigation"><a class="byline" href="https://kaiyuezou.github.io/">Kaiyue Zou</a><div><a href="#rules">The rules</a><a href="#examples">Trail maps</a><a href="#variations">Variations</a></div></nav>
-<main id="main">
-<header class="hero">
-<div class="hero-copy">
-<p class="kicker">The constant-distance hike</p>
-<h1>Must the outer hiker always walk farther?</h1>
-<p class="lead">Two hikers set off on separate loops, one entirely inside the other. They stay the same distance apart and each walks one full lap. Who covers more ground?</p>
+
+.hike-article h2 { font: 400 1.85rem/1.25 var(--serif); }
+.hike-article h3 { font: 600 1.15rem/1.4 var(--sans); }
+.hike-article p + p { margin-top: var(--space-2); }
+.hike-article .hike-chapters { padding-block: var(--space-1); border-block: 1px solid var(--line); }
+.hike-article .hike-chapters a { text-decoration: underline; }
+.hike-article .hike-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+}
+.hike-article .hike-intro-copy p { margin-block: var(--space-2); }
+.hike-article .hike-intro-copy a { font-size: .9rem; }
+.hike-article .hike-section { padding-block: var(--space-4); border-top: 1px solid var(--line); }
+.hike-article .hike-section-head { margin-block-end: var(--space-3); }
+.hike-article .hike-section-head h2 { margin-top: var(--space-1); }
+.hike-article .hike-section-head h2 + p { margin-top: var(--space-2); max-width: var(--reading); }
+.hike-article .hike-references { padding-bottom: 0; }
+.hike-article .hike-references a { display: block; width: fit-content; margin-top: var(--space-1); }
+
+.hike-article .rule-columns,
+.hike-article .variation-grid,
+.hike-article .story-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+.hike-article .story-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.hike-article .map-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.hike-article .hero-figure,
+.hike-article .case,
+.hike-article .flower-table {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: .3rem;
+  min-width: 0;
+}
+.hike-article .hero-figure { overflow: hidden; }
+.hike-article .case, .hike-article .flower-table { padding: var(--space-2); }
+.hike-article .case > * + * { margin-top: .65rem; }
+.hike-article .figure-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .25rem .65rem;
+  padding: .8rem var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+.hike-article .hero-figure figcaption { margin: 0; padding: var(--space-2); }
+.hike-article .hero-readings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.hike-article .hero-readings > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; }
+.hike-article .hero-readings > div + div { border-inline-start: 1px solid var(--line); padding-inline-start: var(--space-2); }
+.hike-article .hero-readings strong { color: var(--ink); font: 400 1.85rem/1.2 var(--serif); font-variant-numeric: tabular-nums; }
+.hike-article .key, .hike-article .rod-key {
+  display: inline-flex;
+  gap: .4rem;
+  align-items: center;
+  font-size: .85rem;
+  color: var(--ink);
+}
+.hike-article .key::before { content: ''; width: .55rem; height: .55rem; flex: none; }
+.hike-article .inner-key::before { background: var(--inner); border-radius: 1px; }
+.hike-article .outer-key::before { background: var(--outer); border-radius: 50%; }
+.hike-article .rod-key i { width: 1rem; border-top: 2px dashed var(--rod); }
+.hike-article .metrics { display: flex; flex-wrap: wrap; gap: .1rem 1rem; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.hike-article .caption { color: var(--muted); font-size: .875rem; line-height: 1.6; }
+.hike-article .hero-figure .caption, .hike-article .table-wrap + .caption { margin-top: var(--space-1); }
+
+.hike-article .hero-stage, .hike-article .plot {
+  background-color: var(--map);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.hike-article .plot { display: block; width: 100%; height: 13.5rem; border: 1px solid var(--line); border-radius: .25rem; }
+.hike-article .hero-stage .plot { height: clamp(14rem, 23vw, 20rem); background: transparent; border: 0; }
+.hike-article .variation-grid .plot { height: 15rem; }
+.hike-article .geom path { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.hike-article .trail-inner, .hike-article .trail-inner-back { stroke: var(--inner); stroke-width: 2.5px; }
+.hike-article .trail-outer, .hike-article .trail-outer-back { stroke: var(--outer); stroke-width: 2.5px; }
+.hike-article .trail-inner-back, .hike-article .trail-outer-back { opacity: .55; stroke-dasharray: 4 4; }
+.hike-article .trail-guide { stroke: var(--guide); stroke-width: 1.25px; }
+.hike-article .rod { stroke: var(--rod); stroke-width: 2.2px; stroke-dasharray: 4 4; }
+.hike-article .right-angle { stroke: var(--rod); stroke-width: 1.35px; }
+.hike-article .inner-dot, .hike-article .outer-dot { stroke: var(--card); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.hike-article .inner-dot { fill: var(--inner); }
+.hike-article .outer-dot { fill: var(--outer); }
+
+.hike-article :is(button, input, select) { font: inherit; accent-color: var(--accent); }
+.hike-article :is(button, select, summary, label, input[type=range]) { cursor: pointer; }
+.hike-article .controls, .hike-article .presets {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem .65rem;
+  padding: 0;
+  border: 0;
+  margin-inline: 0;
+  min-width: 0;
+  color: var(--ink);
+  font-size: .875rem;
+}
+.hike-article :is(.controls, .presets) legend { padding: 0; margin-bottom: .35rem; font-weight: 600; }
+.hike-article .presets label { position: relative; }
+.hike-article .presets input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.hike-article .presets span { display: block; border: 1px solid var(--line); border-radius: .25rem; padding: .3rem .55rem; }
+.hike-article .presets input:checked + span { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+.hike-article .presets input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+.hike-article .controls select, .hike-article .transit button {
+  max-width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: .25rem;
+  padding: .35rem .5rem;
+}
+.hike-article .controls input[type=range] { max-width: 100%; }
+.hike-article .transit { display: flex; align-items: center; gap: .4rem; margin-top: .4rem; }
+.hike-article .hero-stage .transit { padding: 0 var(--space-2) .7rem; }
+.hike-article .transit button { flex: none; color: var(--accent); font-size: .85rem; min-width: 4em; }
+.hike-article .transit button:hover { border-color: var(--accent); }
+.hike-article .scrub { display: flex; align-items: center; gap: .4rem; flex: 1; min-width: 0; }
+.hike-article .scrub span, .hike-article .transit output { font-size: .8rem; color: var(--muted); }
+.hike-article .scrub input { min-width: 0; width: 4rem; flex: 1; min-height: 2rem; }
+.hike-article output { font-variant-numeric: tabular-nums; }
+.hike-article .transit output { min-width: 3em; text-align: end; }
+.hike-article:not(.has-controls) :is(.controls, .js-only), .hike-article [hidden] { display: none; }
+
+.hike-article .note, .hike-article .eq { padding: .65rem var(--space-2); background: var(--tint); }
+.hike-article .note { margin: var(--space-3) 0; border-inline-start: 2px solid var(--accent); }
+.hike-article .eq { margin-block: var(--space-2); font-family: var(--serif); overflow-wrap: anywhere; }
+.hike-article table { border-collapse: collapse; width: 100%; font-size: .9rem; line-height: 1.5; }
+.hike-article caption { text-align: start; font: 400 1.3rem/1.35 var(--serif); margin-bottom: .65rem; }
+.hike-article :is(th, td) { text-align: start; vertical-align: top; padding: .55rem .7rem; border-bottom: 1px solid var(--line); }
+.hike-article thead th { background: var(--tint); }
+.hike-article th span { display: block; font-weight: 400; font-size: .83rem; color: var(--muted); }
+.hike-article .table-wrap thead th:not(:first-child) { width: 40%; }
+.hike-article .flower-table a { display: block; margin-top: var(--space-1); font-size: .9rem; }
+.hike-article details { border-top: 1px solid var(--line); margin-top: var(--space-2); }
+.hike-article summary { color: var(--accent); font-weight: 600; padding-block: .65rem; }
+.hike-article details p { max-width: var(--reading); margin-top: .65rem; }
+.hike-article .proof { padding-inline: var(--space-2); border: 1px solid var(--line); border-radius: .25rem; }
+.hike-article .proof[open] { padding-bottom: var(--space-2); }
+
+@media (max-width: 56rem) {
+  .hike-article .map-grid .scrub span { display: none; }
+  .hike-article .map-grid .case { padding: .8rem; }
+}
+@media (max-width: 48rem) {
+  .hike-article :is(.hike-intro, .map-grid, .variation-grid, .rule-columns, .story-grid) { grid-template-columns: minmax(0, 1fr); }
+  .hike-article .hike-intro { gap: var(--space-3); }
+  .hike-article .map-grid .scrub span { display: inline; }
+  .hike-article .hero-figure { width: 100%; max-width: 35rem; justify-self: center; }
+}
+@media (max-width: 30rem) {
+  .hike-article :is(th, td) { padding: .4rem .3rem; overflow-wrap: anywhere; }
+}
+@media print {
+  .hike-article :is(.transit, .presets, .controls, .hike-chapters, .proof-link) { display: none; }
+  .hike-article :is(.hike-intro, .map-grid, .story-grid, .variation-grid) { display: block; }
+  .hike-article :is(.hero-figure, .case) { break-inside: avoid; margin-block: var(--space-2); }
+  .hike-article .geom { print-color-adjust: exact; }
+}
+</style><link rel="stylesheet" href="/_astro/_slug_.CTb6-LYG.css"></head> <body> <a class="skip-link" href="#main">Skip to content</a> <div class="shell"> <header class="site-header"> <a class="identity" href="/">Kaiyue Zou&#39;s Website</a> <div class="header-controls"> <nav aria-label="Main"><ul role="list"><li><a href="/#work">Selected Work</a></li><li><a href="/#about">About</a></li><li><a href="/#contact">Contact</a></li><li><a href="/research/">All Research Work</a></li><li><a href="/projects/">All Personal Projects</a></li><li><a href="/cv/">CV</a></li></ul></nav> <div class="theme-control" hidden> <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"> <svg class="theme-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"> <circle cx="12" cy="12" r="4"></circle> <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path> </svg> <svg class="theme-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"> <path d="M20.3 14.7A8.5 8.5 0 0 1 9.3 3.7a8.5 8.5 0 1 0 11 11Z"></path> </svg> </button> <select id="theme-choice" name="theme" aria-label="Color theme"> <option value="system">System</option> <option value="light">Light</option> <option value="dark">Dark</option> </select> </div> </div> </header> <main id="main" tabindex="-1">  <article class="detail"> <a data-work-return data-selected="true" class="back-link" href="/projects/">← All Personal Projects</a> <noscript><p><a class="back-link" href="/#work">← Selected Work</a></p></noscript> <header class="detail-header"> <p class="eyebrow">Project</p> <h1>The constant-distance hike</h1>  <p class="lead">Two hikers set off on separate loops, one entirely inside the other. They stay the same distance apart and each walks one full lap. Who covers more ground?</p>   </header> <script data-return-script>
+  (() => {
+    const link = document.querySelector('[data-work-return]');
+    if (link?.getAttribute('data-selected') === 'true' && new URLSearchParams(location.search).get('from') === 'selected') {
+      link.href = '/#work';
+      link.textContent = '← Selected Work';
+      const interactiveLink = document.querySelector('[data-interactive-link]');
+      if (interactiveLink) interactiveLink.search = '?from=selected';
+    }
+  })();
+</script>   <div class="project-interactive-content"><div class="hike-article" id="top">
+<nav class="hike-chapters" aria-label="On this page">
+  <ul role="list">
+    <li><a href="#rules">The rules</a></li>
+    <li><a href="#examples">Trail maps</a></li>
+    <li><a href="#variations">Variations</a></li>
+  </ul>
+</nav>
+<section class="hike-intro" aria-labelledby="hike-question">
+<div class="hike-intro-copy">
+<h2 id="hike-question">Must the outer hiker always walk farther?</h2>
 <p class="answer"><strong>The inner hiker can walk farther.</strong> Every petal takes the inner hiker out and back toward the center. The outer hiker keeps circling in one direction. Those little detours add up.</p>
 <a class="proof-link" href="#flower-proof">How the flower works <span aria-hidden="true">↓</span></a>
 </div>
 <figure class="hero-figure" id="card-22">
-<div class="figure-head"><h2 id="flower-heading">A flower inside a circle</h2><span class="rod-key"><i></i> Gap <b>d</b> = 6</span></div>
+<div class="figure-head"><h3 id="flower-heading">A flower inside a circle</h3><span class="rod-key"><i></i> Gap <b>d</b> = 6</span></div>
 <div class="hero-stage">
 <svg id="plot-flower" class="plot" viewBox="-14.5 -11.6 29 23.2" role="img" aria-labelledby="flower-title flower-desc"><title id="flower-title">Inner and outer hikers on nested trails</title><desc id="flower-desc">The square orange hiker follows sixteen radial ripples inside the round green hiker’s circle. A dashed segment joins the two hikers.</desc><g class="geom" transform="scale(1,-1)" aria-hidden="true"><path class="trail-outer" d="M8.0000,6.0000L7.9575,6.0563L7.9157,6.1108L7.8744,6.1639L7.8335,6.2158L7.7929,6.2666L7.7524,6.3167L7.7117,6.3663L7.6706,6.4157L7.6289,6.4653L7.5864,6.5152L7.5428,6.5656L7.4980,6.6167L7.4518,6.6686L7.4043,6.7213L7.3553,6.7749L7.3049,6.8292L7.2531,6.8842L7.2001,6.9396L7.1460,6.9954L7.0910,7.0511L7.0353,7.1066L6.9793,7.1617L6.9231,7.2160L6.8671,7.2693L6.8115,7.3214L6.7566,7.3722L6.7024,7.4214L6.6493,7.4691L6.5972,7.5151L6.5461,7.5597L6.4960,7.6027L6.4468,7.6445L6.3981,7.6853L6.3498,7.7253L6.3015,7.7647L6.2528,7.8040L6.2033,7.8434L6.1527,7.8831L6.1007,7.9235L6.0469,7.9646L5.9911,8.0066L5.9334,8.0495L5.8736,8.0933L5.8119,8.1377L5.7485,8.1826L5.6836,8.2278L5.6176,8.2730L5.5509,8.3179L5.4839,8.3622L5.4171,8.4057L5.3507,8.4481L5.2850,8.4893L5.2204,8.5292L5.1570,8.5677L5.0949,8.6047L5.0341,8.6404L4.9746,8.6749L4.9161,8.7081L4.8586,8.7404L4.8016,8.7718L4.7450,8.8026L4.6884,8.8328L4.6315,8.8628L4.5740,8.8926L4.5156,8.9224L4.4561,8.9523L4.3951,8.9824L4.3326,9.0127L4.2685,9.0432L4.2028,9.0739L4.1354,9.1049L4.0665,9.1358L3.9963,9.1668L3.9250,9.1975L3.8529,9.2280L3.7802,9.2580L3.7074,9.2874L3.6347,9.3161L3.5626,9.3439L3.4912,9.3708L3.4211,9.3966L3.3522,9.4214L3.2849,9.4451L3.2191,9.4677L3.1549,9.4893L3.0921,9.5099L3.0306,9.5297L2.9701,9.5488L2.9101,9.5672L2.8504,9.5852L2.7903,9.6028L2.7296,9.6203L2.6676,9.6376L2.6041,9.6550L2.5386,9.6724L2.4711,9.6899L2.4013,9.7074L2.3293,9.7249L2.2553,9.7424L2.1795,9.7596L2.1023,9.7765L2.0240,9.7930L1.9453,9.8090L1.8664,9.8243L1.7880,9.8389L1.7104,9.8526L1.6340,9.8656L1.5591,9.8777L1.4858,9.8890L1.4142,9.8995L1.3444,9.9092L1.2762,9.9182L1.2095,9.9266L1.1439,9.9344L1.0793,9.9416L1.0152,9.9483L0.9514,9.9546L0.8873,9.9606L0.8228,9.9661L0.7574,9.9713L0.6910,9.9761L0.6232,9.9806L0.5538,9.9847L0.4829,9.9883L0.4104,9.9916L0.3364,9.9943L0.2609,9.9966L0.1842,9.9983L0.1065,9.9994L0.0282,10.0000L-0.0504,9.9999L-0.1290,9.9992L-0.2071,9.9979L-0.2844,9.9960L-0.3605,9.9935L-0.4353,9.9905L-0.5084,9.9871L-0.5797,9.9832L-0.6491,9.9789L-0.7167,9.9743L-0.7826,9.9693L-0.8470,9.9641L-0.9102,9.9585L-0.9726,9.9526L-1.0347,9.9463L-1.0969,9.9397L-1.1597,9.9325L-1.2236,9.9249L-1.2889,9.9166L-1.3561,9.9076L-1.4252,9.8979L-1.4963,9.8874L-1.5695,9.8761L-1.6446,9.8638L-1.7212,9.8508L-1.7991,9.8368L-1.8777,9.8221L-1.9565,9.8067L-2.0352,9.7907L-2.1133,9.7742L-2.1902,9.7572L-2.2658,9.7399L-2.3397,9.7224L-2.4117,9.7048L-2.4818,9.6871L-2.5500,9.6694L-2.6165,9.6516L-2.6814,9.6338L-2.7449,9.6159L-2.8073,9.5979L-2.8691,9.5796L-2.9305,9.5610L-2.9919,9.5419L-3.0537,9.5223L-3.1161,9.5021L-3.1793,9.4811L-3.2437,9.4593L-3.3093,9.4366L-3.3762,9.4128L-3.4444,9.3881L-3.5139,9.3623L-3.5845,9.3355L-3.6560,9.3077L-3.7282,9.2790L-3.8008,9.2495L-3.8734,9.2194L-3.9457,9.1887L-4.0173,9.1576L-4.0880,9.1262L-4.1574,9.0948L-4.2254,9.0635L-4.2916,9.0323L-4.3559,9.0014L-4.4184,8.9709L-4.4791,8.9408L-4.5381,8.9110L-4.5956,8.8815L-4.6518,8.8521L-4.7073,8.8228L-4.7622,8.7933L-4.8171,8.7633L-4.8724,8.7327L-4.9285,8.7011L-4.9857,8.6685L-5.0443,8.6345L-5.1045,8.5991L-5.1662,8.5622L-5.2295,8.5237L-5.2941,8.4836L-5.3599,8.4422L-5.4265,8.3996L-5.4935,8.3559L-5.5605,8.3115L-5.6270,8.2666L-5.6928,8.2214L-5.7574,8.1763L-5.8206,8.1314L-5.8822,8.0870L-5.9420,8.0432L-6.0000,8.0000L-6.0563,7.9575L-6.1108,7.9157L-6.1639,7.8744L-6.2158,7.8335L-6.2666,7.7929L-6.3167,7.7524L-6.3663,7.7117L-6.4157,7.6706L-6.4653,7.6289L-6.5152,7.5864L-6.5656,7.5428L-6.6167,7.4980L-6.6686,7.4518L-6.7213,7.4043L-6.7749,7.3553L-6.8292,7.3049L-6.8842,7.2531L-6.9396,7.2001L-6.9954,7.1460L-7.0511,7.0910L-7.1066,7.0353L-7.1617,6.9793L-7.2160,6.9231L-7.2693,6.8671L-7.3214,6.8115L-7.3722,6.7566L-7.4214,6.7024L-7.4691,6.6493L-7.5151,6.5972L-7.5597,6.5461L-7.6027,6.4960L-7.6445,6.4468L-7.6853,6.3981L-7.7253,6.3498L-7.7647,6.3015L-7.8040,6.2528L-7.8434,6.2033L-7.8831,6.1527L-7.9235,6.1007L-7.9646,6.0469L-8.0066,5.9911L-8.0495,5.9334L-8.0933,5.8736L-8.1377,5.8119L-8.1826,5.7485L-8.2278,5.6836L-8.2730,5.6176L-8.3179,5.5509L-8.3622,5.4839L-8.4057,5.4171L-8.4481,5.3507L-8.4893,5.2850L-8.5292,5.2204L-8.5677,5.1570L-8.6047,5.0949L-8.6404,5.0341L-8.6749,4.9746L-8.7081,4.9161L-8.7404,4.8586L-8.7718,4.8016L-8.8026,4.7450L-8.8328,4.6884L-8.8628,4.6315L-8.8926,4.5740L-8.9224,4.5156L-8.9523,4.4561L-8.9824,4.3951L-9.0127,4.3326L-9.0432,4.2685L-9.0739,4.2028L-9.1049,4.1354L-9.1358,4.0665L-9.1668,3.9963L-9.1975,3.9250L-9.2280,3.8529L-9.2580,3.7802L-9.2874,3.7074L-9.3161,3.6347L-9.3439,3.5626L-9.3708,3.4912L-9.3966,3.4211L-9.4214,3.3522L-9.4451,3.2849L-9.4677,3.2191L-9.4893,3.1549L-9.5099,3.0921L-9.5297,3.0306L-9.5488,2.9701L-9.5672,2.9101L-9.5852,2.8504L-9.6028,2.7903L-9.6203,2.7296L-9.6376,2.6676L-9.6550,2.6041L-9.6724,2.5386L-9.6899,2.4711L-9.7074,2.4013L-9.7249,2.3293L-9.7424,2.2553L-9.7596,2.1795L-9.7765,2.1023L-9.7930,2.0240L-9.8090,1.9453L-9.8243,1.8664L-9.8389,1.7880L-9.8526,1.7104L-9.8656,1.6340L-9.8777,1.5591L-9.8890,1.4858L-9.8995,1.4142L-9.9092,1.3444L-9.9182,1.2762L-9.9266,1.2095L-9.9344,1.1439L-9.9416,1.0793L-9.9483,1.0152L-9.9546,0.9514L-9.9606,0.8873L-9.9661,0.8228L-9.9713,0.7574L-9.9761,0.6910L-9.9806,0.6232L-9.9847,0.5538L-9.9883,0.4829L-9.9916,0.4104L-9.9943,0.3364L-9.9966,0.2609L-9.9983,0.1842L-9.9994,0.1065L-10.0000,0.0282L-9.9999,-0.0504L-9.9992,-0.1290L-9.9979,-0.2071L-9.9960,-0.2844L-9.9935,-0.3605L-9.9905,-0.4353L-9.9871,-0.5084L-9.9832,-0.5797L-9.9789,-0.6491L-9.9743,-0.7167L-9.9693,-0.7826L-9.9641,-0.8470L-9.9585,-0.9102L-9.9526,-0.9726L-9.9463,-1.0347L-9.9397,-1.0969L-9.9325,-1.1597L-9.9249,-1.2236L-9.9166,-1.2889L-9.9076,-1.3561L-9.8979,-1.4252L-9.8874,-1.4963L-9.8761,-1.5695L-9.8638,-1.6446L-9.8508,-1.7212L-9.8368,-1.7991L-9.8221,-1.8777L-9.8067,-1.9565L-9.7907,-2.0352L-9.7742,-2.1133L-9.7572,-2.1902L-9.7399,-2.2658L-9.7224,-2.3397L-9.7048,-2.4117L-9.6871,-2.4818L-9.6694,-2.5500L-9.6516,-2.6165L-9.6338,-2.6814L-9.6159,-2.7449L-9.5979,-2.8073L-9.5796,-2.8691L-9.5610,-2.9305L-9.5419,-2.9919L-9.5223,-3.0537L-9.5021,-3.1161L-9.4811,-3.1793L-9.4593,-3.2437L-9.4366,-3.3093L-9.4128,-3.3762L-9.3881,-3.4444L-9.3623,-3.5139L-9.3355,-3.5845L-9.3077,-3.6560L-9.2790,-3.7282L-9.2495,-3.8008L-9.2194,-3.8734L-9.1887,-3.9457L-9.1576,-4.0173L-9.1262,-4.0880L-9.0948,-4.1574L-9.0635,-4.2254L-9.0323,-4.2916L-9.0014,-4.3559L-8.9709,-4.4184L-8.9408,-4.4791L-8.9110,-4.5381L-8.8815,-4.5956L-8.8521,-4.6518L-8.8228,-4.7073L-8.7933,-4.7622L-8.7633,-4.8171L-8.7327,-4.8724L-8.7011,-4.9285L-8.6685,-4.9857L-8.6345,-5.0443L-8.5991,-5.1045L-8.5622,-5.1662L-8.5237,-5.2295L-8.4836,-5.2941L-8.4422,-5.3599L-8.3996,-5.4265L-8.3559,-5.4935L-8.3115,-5.5605L-8.2666,-5.6270L-8.2214,-5.6928L-8.1763,-5.7574L-8.1314,-5.8206L-8.0870,-5.8822L-8.0432,-5.9420L-8.0000,-6.0000L-7.9575,-6.0563L-7.9157,-6.1108L-7.8744,-6.1639L-7.8335,-6.2158L-7.7929,-6.2666L-7.7524,-6.3167L-7.7117,-6.3663L-7.6706,-6.4157L-7.6289,-6.4653L-7.5864,-6.5152L-7.5428,-6.5656L-7.4980,-6.6167L-7.4518,-6.6686L-7.4043,-6.7213L-7.3553,-6.7749L-7.3049,-6.8292L-7.2531,-6.8842L-7.2001,-6.9396L-7.1460,-6.9954L-7.0910,-7.0511L-7.0353,-7.1066L-6.9793,-7.1617L-6.9231,-7.2160L-6.8671,-7.2693L-6.8115,-7.3214L-6.7566,-7.3722L-6.7024,-7.4214L-6.6493,-7.4691L-6.5972,-7.5151L-6.5461,-7.5597L-6.4960,-7.6027L-6.4468,-7.6445L-6.3981,-7.6853L-6.3498,-7.7253L-6.3015,-7.7647L-6.2528,-7.8040L-6.2033,-7.8434L-6.1527,-7.8831L-6.1007,-7.9235L-6.0469,-7.9646L-5.9911,-8.0066L-5.9334,-8.0495L-5.8736,-8.0933L-5.8119,-8.1377L-5.7485,-8.1826L-5.6836,-8.2278L-5.6176,-8.2730L-5.5509,-8.3179L-5.4839,-8.3622L-5.4171,-8.4057L-5.3507,-8.4481L-5.2850,-8.4893L-5.2204,-8.5292L-5.1570,-8.5677L-5.0949,-8.6047L-5.0341,-8.6404L-4.9746,-8.6749L-4.9161,-8.7081L-4.8586,-8.7404L-4.8016,-8.7718L-4.7450,-8.8026L-4.6884,-8.8328L-4.6315,-8.8628L-4.5740,-8.8926L-4.5156,-8.9224L-4.4561,-8.9523L-4.3951,-8.9824L-4.3326,-9.0127L-4.2685,-9.0432L-4.2028,-9.0739L-4.1354,-9.1049L-4.0665,-9.1358L-3.9963,-9.1668L-3.9250,-9.1975L-3.8529,-9.2280L-3.7802,-9.2580L-3.7074,-9.2874L-3.6347,-9.3161L-3.5626,-9.3439L-3.4912,-9.3708L-3.4211,-9.3966L-3.3522,-9.4214L-3.2849,-9.4451L-3.2191,-9.4677L-3.1549,-9.4893L-3.0921,-9.5099L-3.0306,-9.5297L-2.9701,-9.5488L-2.9101,-9.5672L-2.8504,-9.5852L-2.7903,-9.6028L-2.7296,-9.6203L-2.6676,-9.6376L-2.6041,-9.6550L-2.5386,-9.6724L-2.4711,-9.6899L-2.4013,-9.7074L-2.3293,-9.7249L-2.2553,-9.7424L-2.1795,-9.7596L-2.1023,-9.7765L-2.0240,-9.7930L-1.9453,-9.8090L-1.8664,-9.8243L-1.7880,-9.8389L-1.7104,-9.8526L-1.6340,-9.8656L-1.5591,-9.8777L-1.4858,-9.8890L-1.4142,-9.8995L-1.3444,-9.9092L-1.2762,-9.9182L-1.2095,-9.9266L-1.1439,-9.9344L-1.0793,-9.9416L-1.0152,-9.9483L-0.9514,-9.9546L-0.8873,-9.9606L-0.8228,-9.9661L-0.7574,-9.9713L-0.6910,-9.9761L-0.6232,-9.9806L-0.5538,-9.9847L-0.4829,-9.9883L-0.4104,-9.9916L-0.3364,-9.9943L-0.2609,-9.9966L-0.1842,-9.9983L-0.1065,-9.9994L-0.0282,-10.0000L0.0504,-9.9999L0.1290,-9.9992L0.2071,-9.9979L0.2844,-9.9960L0.3605,-9.9935L0.4353,-9.9905L0.5084,-9.9871L0.5797,-9.9832L0.6491,-9.9789L0.7167,-9.9743L0.7826,-9.9693L0.8470,-9.9641L0.9102,-9.9585L0.9726,-9.9526L1.0347,-9.9463L1.0969,-9.9397L1.1597,-9.9325L1.2236,-9.9249L1.2889,-9.9166L1.3561,-9.9076L1.4252,-9.8979L1.4963,-9.8874L1.5695,-9.8761L1.6446,-9.8638L1.7212,-9.8508L1.7991,-9.8368L1.8777,-9.8221L1.9565,-9.8067L2.0352,-9.7907L2.1133,-9.7742L2.1902,-9.7572L2.2658,-9.7399L2.3397,-9.7224L2.4117,-9.7048L2.4818,-9.6871L2.5500,-9.6694L2.6165,-9.6516L2.6814,-9.6338L2.7449,-9.6159L2.8073,-9.5979L2.8691,-9.5796L2.9305,-9.5610L2.9919,-9.5419L3.0537,-9.5223L3.1161,-9.5021L3.1793,-9.4811L3.2437,-9.4593L3.3093,-9.4366L3.3762,-9.4128L3.4444,-9.3881L3.5139,-9.3623L3.5845,-9.3355L3.6560,-9.3077L3.7282,-9.2790L3.8008,-9.2495L3.8734,-9.2194L3.9457,-9.1887L4.0173,-9.1576L4.0880,-9.1262L4.1574,-9.0948L4.2254,-9.0635L4.2916,-9.0323L4.3559,-9.0014L4.4184,-8.9709L4.4791,-8.9408L4.5381,-8.9110L4.5956,-8.8815L4.6518,-8.8521L4.7073,-8.8228L4.7622,-8.7933L4.8171,-8.7633L4.8724,-8.7327L4.9285,-8.7011L4.9857,-8.6685L5.0443,-8.6345L5.1045,-8.5991L5.1662,-8.5622L5.2295,-8.5237L5.2941,-8.4836L5.3599,-8.4422L5.4265,-8.3996L5.4935,-8.3559L5.5605,-8.3115L5.6270,-8.2666L5.6928,-8.2214L5.7574,-8.1763L5.8206,-8.1314L5.8822,-8.0870L5.9420,-8.0432L6.0000,-8.0000L6.0563,-7.9575L6.1108,-7.9157L6.1639,-7.8744L6.2158,-7.8335L6.2666,-7.7929L6.3167,-7.7524L6.3663,-7.7117L6.4157,-7.6706L6.4653,-7.6289L6.5152,-7.5864L6.5656,-7.5428L6.6167,-7.4980L6.6686,-7.4518L6.7213,-7.4043L6.7749,-7.3553L6.8292,-7.3049L6.8842,-7.2531L6.9396,-7.2001L6.9954,-7.1460L7.0511,-7.0910L7.1066,-7.0353L7.1617,-6.9793L7.2160,-6.9231L7.2693,-6.8671L7.3214,-6.8115L7.3722,-6.7566L7.4214,-6.7024L7.4691,-6.6493L7.5151,-6.5972L7.5597,-6.5461L7.6027,-6.4960L7.6445,-6.4468L7.6853,-6.3981L7.7253,-6.3498L7.7647,-6.3015L7.8040,-6.2528L7.8434,-6.2033L7.8831,-6.1527L7.9235,-6.1007L7.9646,-6.0469L8.0066,-5.9911L8.0495,-5.9334L8.0933,-5.8736L8.1377,-5.8119L8.1826,-5.7485L8.2278,-5.6836L8.2730,-5.6176L8.3179,-5.5509L8.3622,-5.4839L8.4057,-5.4171L8.4481,-5.3507L8.4893,-5.2850L8.5292,-5.2204L8.5677,-5.1570L8.6047,-5.0949L8.6404,-5.0341L8.6749,-4.9746L8.7081,-4.9161L8.7404,-4.8586L8.7718,-4.8016L8.8026,-4.7450L8.8328,-4.6884L8.8628,-4.6315L8.8926,-4.5740L8.9224,-4.5156L8.9523,-4.4561L8.9824,-4.3951L9.0127,-4.3326L9.0432,-4.2685L9.0739,-4.2028L9.1049,-4.1354L9.1358,-4.0665L9.1668,-3.9963L9.1975,-3.9250L9.2280,-3.8529L9.2580,-3.7802L9.2874,-3.7074L9.3161,-3.6347L9.3439,-3.5626L9.3708,-3.4912L9.3966,-3.4211L9.4214,-3.3522L9.4451,-3.2849L9.4677,-3.2191L9.4893,-3.1549L9.5099,-3.0921L9.5297,-3.0306L9.5488,-2.9701L9.5672,-2.9101L9.5852,-2.8504L9.6028,-2.7903L9.6203,-2.7296L9.6376,-2.6676L9.6550,-2.6041L9.6724,-2.5386L9.6899,-2.4711L9.7074,-2.4013L9.7249,-2.3293L9.7424,-2.2553L9.7596,-2.1795L9.7765,-2.1023L9.7930,-2.0240L9.8090,-1.9453L9.8243,-1.8664L9.8389,-1.7880L9.8526,-1.7104L9.8656,-1.6340L9.8777,-1.5591L9.8890,-1.4858L9.8995,-1.4142L9.9092,-1.3444L9.9182,-1.2762L9.9266,-1.2095L9.9344,-1.1439L9.9416,-1.0793L9.9483,-1.0152L9.9546,-0.9514L9.9606,-0.8873L9.9661,-0.8228L9.9713,-0.7574L9.9761,-0.6910L9.9806,-0.6232L9.9847,-0.5538L9.9883,-0.4829L9.9916,-0.4104L9.9943,-0.3364L9.9966,-0.2609L9.9983,-0.1842L9.9994,-0.1065L10.0000,-0.0282L9.9999,0.0504L9.9992,0.1290L9.9979,0.2071L9.9960,0.2844L9.9935,0.3605L9.9905,0.4353L9.9871,0.5084L9.9832,0.5797L9.9789,0.6491L9.9743,0.7167L9.9693,0.7826L9.9641,0.8470L9.9585,0.9102L9.9526,0.9726L9.9463,1.0347L9.9397,1.0969L9.9325,1.1597L9.9249,1.2236L9.9166,1.2889L9.9076,1.3561L9.8979,1.4252L9.8874,1.4963L9.8761,1.5695L9.8638,1.6446L9.8508,1.7212L9.8368,1.7991L9.8221,1.8777L9.8067,1.9565L9.7907,2.0352L9.7742,2.1133L9.7572,2.1902L9.7399,2.2658L9.7224,2.3397L9.7048,2.4117L9.6871,2.4818L9.6694,2.5500L9.6516,2.6165L9.6338,2.6814L9.6159,2.7449L9.5979,2.8073L9.5796,2.8691L9.5610,2.9305L9.5419,2.9919L9.5223,3.0537L9.5021,3.1161L9.4811,3.1793L9.4593,3.2437L9.4366,3.3093L9.4128,3.3762L9.3881,3.4444L9.3623,3.5139L9.3355,3.5845L9.3077,3.6560L9.2790,3.7282L9.2495,3.8008L9.2194,3.8734L9.1887,3.9457L9.1576,4.0173L9.1262,4.0880L9.0948,4.1574L9.0635,4.2254L9.0323,4.2916L9.0014,4.3559L8.9709,4.4184L8.9408,4.4791L8.9110,4.5381L8.8815,4.5956L8.8521,4.6518L8.8228,4.7073L8.7933,4.7622L8.7633,4.8171L8.7327,4.8724L8.7011,4.9285L8.6685,4.9857L8.6345,5.0443L8.5991,5.1045L8.5622,5.1662L8.5237,5.2295L8.4836,5.2941L8.4422,5.3599L8.3996,5.4265L8.3559,5.4935L8.3115,5.5605L8.2666,5.6270L8.2214,5.6928L8.1763,5.7574L8.1314,5.8206L8.0870,5.8822L8.0432,5.9420Z"></path><path class="trail-inner" d="M8.0000,0.0000L8.0933,0.0578L8.1849,0.1169L8.2737,0.1772L8.3584,0.2388L8.4379,0.3014L8.5113,0.3648L8.5773,0.4291L8.6353,0.4938L8.6842,0.5588L8.7236,0.6239L8.7528,0.6889L8.7714,0.7534L8.7790,0.8172L8.7756,0.8801L8.7612,0.9419L8.7357,1.0023L8.6996,1.0612L8.6533,1.1183L8.5972,1.1735L8.5320,1.2267L8.4585,1.2779L8.3776,1.3269L8.2902,1.3738L8.1974,1.4186L8.1002,1.4614L8.0000,1.5024L7.8977,1.5417L7.7948,1.5794L7.6923,1.6159L7.5914,1.6514L7.4934,1.6862L7.3994,1.7206L7.3103,1.7550L7.2272,1.7898L7.1510,1.8252L7.0825,1.8617L7.0224,1.8996L6.9712,1.9392L6.9293,1.9810L6.8972,2.0252L6.8749,2.0721L6.8624,2.1219L6.8598,2.1749L6.8668,2.2311L6.8829,2.2908L6.9077,2.3540L6.9406,2.4207L6.9809,2.4908L7.0277,2.5642L7.0802,2.6408L7.1374,2.7203L7.1981,2.8025L7.2614,2.8870L7.3261,2.9735L7.3910,3.0615L7.4551,3.1505L7.5171,3.2402L7.5760,3.3299L7.6308,3.4192L7.6803,3.5075L7.7238,3.5942L7.7602,3.6788L7.7890,3.7608L7.8093,3.8396L7.8208,3.9148L7.8229,3.9860L7.8154,4.0527L7.7980,4.1146L7.7708,4.1714L7.7338,4.2230L7.6872,4.2691L7.6313,4.3096L7.5666,4.3446L7.4937,4.3742L7.4131,4.3984L7.3256,4.4175L7.2321,4.4318L7.1334,4.4417L7.0305,4.4476L6.9244,4.4500L6.8161,4.4495L6.7066,4.4467L6.5970,4.4421L6.4884,4.4366L6.3816,4.4308L6.2777,4.4255L6.1776,4.4213L6.0822,4.4190L5.9922,4.4193L5.9082,4.4228L5.8310,4.4303L5.7609,4.4423L5.6984,4.4594L5.6438,4.4819L5.5971,4.5105L5.5586,4.5452L5.5281,4.5865L5.5054,4.6345L5.4902,4.6891L5.4823,4.7504L5.4810,4.8183L5.4859,4.8925L5.4963,4.9727L5.5115,5.0584L5.5307,5.1493L5.5531,5.2446L5.5777,5.3438L5.6039,5.4461L5.6305,5.5507L5.6569,5.6569L5.6819,5.7637L5.7049,5.8702L5.7250,5.9757L5.7414,6.0791L5.7534,6.1796L5.7604,6.2763L5.7617,6.3685L5.7569,6.4552L5.7455,6.5358L5.7273,6.6097L5.7021,6.6763L5.6696,6.7350L5.6299,6.7856L5.5830,6.8277L5.5290,6.8611L5.4683,6.8859L5.4012,6.9019L5.3280,6.9095L5.2493,6.9089L5.1656,6.9004L5.0775,6.8846L4.9856,6.8621L4.8906,6.8334L4.7933,6.7995L4.6943,6.7611L4.5945,6.7192L4.4944,6.6747L4.3949,6.6286L4.2966,6.5819L4.2002,6.5357L4.1063,6.4910L4.0155,6.4488L3.9282,6.4102L3.8449,6.3760L3.7659,6.3472L3.6917,6.3245L3.6224,6.3088L3.5581,6.3006L3.4990,6.3006L3.4450,6.3091L3.3961,6.3264L3.3521,6.3529L3.3128,6.3885L3.2779,6.4332L3.2471,6.4868L3.2199,6.5490L3.1961,6.6194L3.1750,6.6975L3.1562,6.7825L3.1392,6.8738L3.1233,6.9704L3.1082,7.0715L3.0932,7.1760L3.0778,7.2829L3.0615,7.3910L3.0438,7.4993L3.0242,7.6066L3.0024,7.7117L2.9780,7.8135L2.9506,7.9110L2.9200,8.0030L2.8860,8.0886L2.8484,8.1669L2.8070,8.2370L2.7620,8.2983L2.7131,8.3501L2.6606,8.3920L2.6046,8.4235L2.5451,8.4445L2.4825,8.4547L2.4170,8.4544L2.3488,8.4435L2.2783,8.4225L2.2058,8.3918L2.1317,8.3520L2.0563,8.3036L1.9801,8.2476L1.9033,8.1848L1.8264,8.1162L1.7496,8.0429L1.6734,7.9660L1.5980,7.8865L1.5237,7.8059L1.4508,7.7251L1.3794,7.6455L1.3097,7.5683L1.2419,7.4946L1.1761,7.4255L1.1122,7.3620L1.0503,7.3052L0.9904,7.2558L0.9324,7.2148L0.8761,7.1826L0.8215,7.1600L0.7684,7.1472L0.7165,7.1445L0.6658,7.1521L0.6158,7.1699L0.5665,7.1979L0.5175,7.2356L0.4686,7.2827L0.4196,7.3387L0.3703,7.4027L0.3204,7.4741L0.2697,7.5519L0.2181,7.6351L0.1654,7.7227L0.1116,7.8135L0.0565,7.9063L0.0000,8.0000L-0.0578,8.0933L-0.1169,8.1849L-0.1772,8.2737L-0.2388,8.3584L-0.3014,8.4379L-0.3648,8.5113L-0.4291,8.5773L-0.4938,8.6353L-0.5588,8.6842L-0.6239,8.7236L-0.6889,8.7528L-0.7534,8.7714L-0.8172,8.7790L-0.8801,8.7756L-0.9419,8.7612L-1.0023,8.7357L-1.0612,8.6996L-1.1183,8.6533L-1.1735,8.5972L-1.2267,8.5320L-1.2779,8.4585L-1.3269,8.3776L-1.3738,8.2902L-1.4186,8.1974L-1.4614,8.1002L-1.5024,8.0000L-1.5417,7.8977L-1.5794,7.7948L-1.6159,7.6923L-1.6514,7.5914L-1.6862,7.4934L-1.7206,7.3994L-1.7550,7.3103L-1.7898,7.2272L-1.8252,7.1510L-1.8617,7.0825L-1.8996,7.0224L-1.9392,6.9712L-1.9810,6.9293L-2.0252,6.8972L-2.0721,6.8749L-2.1219,6.8624L-2.1749,6.8598L-2.2311,6.8668L-2.2908,6.8829L-2.3540,6.9077L-2.4207,6.9406L-2.4908,6.9809L-2.5642,7.0277L-2.6408,7.0802L-2.7203,7.1374L-2.8025,7.1981L-2.8870,7.2614L-2.9735,7.3261L-3.0615,7.3910L-3.1505,7.4551L-3.2402,7.5171L-3.3299,7.5760L-3.4192,7.6308L-3.5075,7.6803L-3.5942,7.7238L-3.6788,7.7602L-3.7608,7.7890L-3.8396,7.8093L-3.9148,7.8208L-3.9860,7.8229L-4.0527,7.8154L-4.1146,7.7980L-4.1714,7.7708L-4.2230,7.7338L-4.2691,7.6872L-4.3096,7.6313L-4.3446,7.5666L-4.3742,7.4937L-4.3984,7.4131L-4.4175,7.3256L-4.4318,7.2321L-4.4417,7.1334L-4.4476,7.0305L-4.4500,6.9244L-4.4495,6.8161L-4.4467,6.7066L-4.4421,6.5970L-4.4366,6.4884L-4.4308,6.3816L-4.4255,6.2777L-4.4213,6.1776L-4.4190,6.0822L-4.4193,5.9922L-4.4228,5.9082L-4.4303,5.8310L-4.4423,5.7609L-4.4594,5.6984L-4.4819,5.6438L-4.5105,5.5971L-4.5452,5.5586L-4.5865,5.5281L-4.6345,5.5054L-4.6891,5.4902L-4.7504,5.4823L-4.8183,5.4810L-4.8925,5.4859L-4.9727,5.4963L-5.0584,5.5115L-5.1493,5.5307L-5.2446,5.5531L-5.3438,5.5777L-5.4461,5.6039L-5.5507,5.6305L-5.6569,5.6569L-5.7637,5.6819L-5.8702,5.7049L-5.9757,5.7250L-6.0791,5.7414L-6.1796,5.7534L-6.2763,5.7604L-6.3685,5.7617L-6.4552,5.7569L-6.5358,5.7455L-6.6097,5.7273L-6.6763,5.7021L-6.7350,5.6696L-6.7856,5.6299L-6.8277,5.5830L-6.8611,5.5290L-6.8859,5.4683L-6.9019,5.4012L-6.9095,5.3280L-6.9089,5.2493L-6.9004,5.1656L-6.8846,5.0775L-6.8621,4.9856L-6.8334,4.8906L-6.7995,4.7933L-6.7611,4.6943L-6.7192,4.5945L-6.6747,4.4944L-6.6286,4.3949L-6.5819,4.2966L-6.5357,4.2002L-6.4910,4.1063L-6.4488,4.0155L-6.4102,3.9282L-6.3760,3.8449L-6.3472,3.7659L-6.3245,3.6917L-6.3088,3.6224L-6.3006,3.5581L-6.3006,3.4990L-6.3091,3.4450L-6.3264,3.3961L-6.3529,3.3521L-6.3885,3.3128L-6.4332,3.2779L-6.4868,3.2471L-6.5490,3.2199L-6.6194,3.1961L-6.6975,3.1750L-6.7825,3.1562L-6.8738,3.1392L-6.9704,3.1233L-7.0715,3.1082L-7.1760,3.0932L-7.2829,3.0778L-7.3910,3.0615L-7.4993,3.0438L-7.6066,3.0242L-7.7117,3.0024L-7.8135,2.9780L-7.9110,2.9506L-8.0030,2.9200L-8.0886,2.8860L-8.1669,2.8484L-8.2370,2.8070L-8.2983,2.7620L-8.3501,2.7131L-8.3920,2.6606L-8.4235,2.6046L-8.4445,2.5451L-8.4547,2.4825L-8.4544,2.4170L-8.4435,2.3488L-8.4225,2.2783L-8.3918,2.2058L-8.3520,2.1317L-8.3036,2.0563L-8.2476,1.9801L-8.1848,1.9033L-8.1162,1.8264L-8.0429,1.7496L-7.9660,1.6734L-7.8865,1.5980L-7.8059,1.5237L-7.7251,1.4508L-7.6455,1.3794L-7.5683,1.3097L-7.4946,1.2419L-7.4255,1.1761L-7.3620,1.1122L-7.3052,1.0503L-7.2558,0.9904L-7.2148,0.9324L-7.1826,0.8761L-7.1600,0.8215L-7.1472,0.7684L-7.1445,0.7165L-7.1521,0.6658L-7.1699,0.6158L-7.1979,0.5665L-7.2356,0.5175L-7.2827,0.4686L-7.3387,0.4196L-7.4027,0.3703L-7.4741,0.3204L-7.5519,0.2697L-7.6351,0.2181L-7.7227,0.1654L-7.8135,0.1116L-7.9063,0.0565L-8.0000,0.0000L-8.0933,-0.0578L-8.1849,-0.1169L-8.2737,-0.1772L-8.3584,-0.2388L-8.4379,-0.3014L-8.5113,-0.3648L-8.5773,-0.4291L-8.6353,-0.4938L-8.6842,-0.5588L-8.7236,-0.6239L-8.7528,-0.6889L-8.7714,-0.7534L-8.7790,-0.8172L-8.7756,-0.8801L-8.7612,-0.9419L-8.7357,-1.0023L-8.6996,-1.0612L-8.6533,-1.1183L-8.5972,-1.1735L-8.5320,-1.2267L-8.4585,-1.2779L-8.3776,-1.3269L-8.2902,-1.3738L-8.1974,-1.4186L-8.1002,-1.4614L-8.0000,-1.5024L-7.8977,-1.5417L-7.7948,-1.5794L-7.6923,-1.6159L-7.5914,-1.6514L-7.4934,-1.6862L-7.3994,-1.7206L-7.3103,-1.7550L-7.2272,-1.7898L-7.1510,-1.8252L-7.0825,-1.8617L-7.0224,-1.8996L-6.9712,-1.9392L-6.9293,-1.9810L-6.8972,-2.0252L-6.8749,-2.0721L-6.8624,-2.1219L-6.8598,-2.1749L-6.8668,-2.2311L-6.8829,-2.2908L-6.9077,-2.3540L-6.9406,-2.4207L-6.9809,-2.4908L-7.0277,-2.5642L-7.0802,-2.6408L-7.1374,-2.7203L-7.1981,-2.8025L-7.2614,-2.8870L-7.3261,-2.9735L-7.3910,-3.0615L-7.4551,-3.1505L-7.5171,-3.2402L-7.5760,-3.3299L-7.6308,-3.4192L-7.6803,-3.5075L-7.7238,-3.5942L-7.7602,-3.6788L-7.7890,-3.7608L-7.8093,-3.8396L-7.8208,-3.9148L-7.8229,-3.9860L-7.8154,-4.0527L-7.7980,-4.1146L-7.7708,-4.1714L-7.7338,-4.2230L-7.6872,-4.2691L-7.6313,-4.3096L-7.5666,-4.3446L-7.4937,-4.3742L-7.4131,-4.3984L-7.3256,-4.4175L-7.2321,-4.4318L-7.1334,-4.4417L-7.0305,-4.4476L-6.9244,-4.4500L-6.8161,-4.4495L-6.7066,-4.4467L-6.5970,-4.4421L-6.4884,-4.4366L-6.3816,-4.4308L-6.2777,-4.4255L-6.1776,-4.4213L-6.0822,-4.4190L-5.9922,-4.4193L-5.9082,-4.4228L-5.8310,-4.4303L-5.7609,-4.4423L-5.6984,-4.4594L-5.6438,-4.4819L-5.5971,-4.5105L-5.5586,-4.5452L-5.5281,-4.5865L-5.5054,-4.6345L-5.4902,-4.6891L-5.4823,-4.7504L-5.4810,-4.8183L-5.4859,-4.8925L-5.4963,-4.9727L-5.5115,-5.0584L-5.5307,-5.1493L-5.5531,-5.2446L-5.5777,-5.3438L-5.6039,-5.4461L-5.6305,-5.5507L-5.6569,-5.6569L-5.6819,-5.7637L-5.7049,-5.8702L-5.7250,-5.9757L-5.7414,-6.0791L-5.7534,-6.1796L-5.7604,-6.2763L-5.7617,-6.3685L-5.7569,-6.4552L-5.7455,-6.5358L-5.7273,-6.6097L-5.7021,-6.6763L-5.6696,-6.7350L-5.6299,-6.7856L-5.5830,-6.8277L-5.5290,-6.8611L-5.4683,-6.8859L-5.4012,-6.9019L-5.3280,-6.9095L-5.2493,-6.9089L-5.1656,-6.9004L-5.0775,-6.8846L-4.9856,-6.8621L-4.8906,-6.8334L-4.7933,-6.7995L-4.6943,-6.7611L-4.5945,-6.7192L-4.4944,-6.6747L-4.3949,-6.6286L-4.2966,-6.5819L-4.2002,-6.5357L-4.1063,-6.4910L-4.0155,-6.4488L-3.9282,-6.4102L-3.8449,-6.3760L-3.7659,-6.3472L-3.6917,-6.3245L-3.6224,-6.3088L-3.5581,-6.3006L-3.4990,-6.3006L-3.4450,-6.3091L-3.3961,-6.3264L-3.3521,-6.3529L-3.3128,-6.3885L-3.2779,-6.4332L-3.2471,-6.4868L-3.2199,-6.5490L-3.1961,-6.6194L-3.1750,-6.6975L-3.1562,-6.7825L-3.1392,-6.8738L-3.1233,-6.9704L-3.1082,-7.0715L-3.0932,-7.1760L-3.0778,-7.2829L-3.0615,-7.3910L-3.0438,-7.4993L-3.0242,-7.6066L-3.0024,-7.7117L-2.9780,-7.8135L-2.9506,-7.9110L-2.9200,-8.0030L-2.8860,-8.0886L-2.8484,-8.1669L-2.8070,-8.2370L-2.7620,-8.2983L-2.7131,-8.3501L-2.6606,-8.3920L-2.6046,-8.4235L-2.5451,-8.4445L-2.4825,-8.4547L-2.4170,-8.4544L-2.3488,-8.4435L-2.2783,-8.4225L-2.2058,-8.3918L-2.1317,-8.3520L-2.0563,-8.3036L-1.9801,-8.2476L-1.9033,-8.1848L-1.8264,-8.1162L-1.7496,-8.0429L-1.6734,-7.9660L-1.5980,-7.8865L-1.5237,-7.8059L-1.4508,-7.7251L-1.3794,-7.6455L-1.3097,-7.5683L-1.2419,-7.4946L-1.1761,-7.4255L-1.1122,-7.3620L-1.0503,-7.3052L-0.9904,-7.2558L-0.9324,-7.2148L-0.8761,-7.1826L-0.8215,-7.1600L-0.7684,-7.1472L-0.7165,-7.1445L-0.6658,-7.1521L-0.6158,-7.1699L-0.5665,-7.1979L-0.5175,-7.2356L-0.4686,-7.2827L-0.4196,-7.3387L-0.3703,-7.4027L-0.3204,-7.4741L-0.2697,-7.5519L-0.2181,-7.6351L-0.1654,-7.7227L-0.1116,-7.8135L-0.0565,-7.9063L-0.0000,-8.0000L0.0578,-8.0933L0.1169,-8.1849L0.1772,-8.2737L0.2388,-8.3584L0.3014,-8.4379L0.3648,-8.5113L0.4291,-8.5773L0.4938,-8.6353L0.5588,-8.6842L0.6239,-8.7236L0.6889,-8.7528L0.7534,-8.7714L0.8172,-8.7790L0.8801,-8.7756L0.9419,-8.7612L1.0023,-8.7357L1.0612,-8.6996L1.1183,-8.6533L1.1735,-8.5972L1.2267,-8.5320L1.2779,-8.4585L1.3269,-8.3776L1.3738,-8.2902L1.4186,-8.1974L1.4614,-8.1002L1.5024,-8.0000L1.5417,-7.8977L1.5794,-7.7948L1.6159,-7.6923L1.6514,-7.5914L1.6862,-7.4934L1.7206,-7.3994L1.7550,-7.3103L1.7898,-7.2272L1.8252,-7.1510L1.8617,-7.0825L1.8996,-7.0224L1.9392,-6.9712L1.9810,-6.9293L2.0252,-6.8972L2.0721,-6.8749L2.1219,-6.8624L2.1749,-6.8598L2.2311,-6.8668L2.2908,-6.8829L2.3540,-6.9077L2.4207,-6.9406L2.4908,-6.9809L2.5642,-7.0277L2.6408,-7.0802L2.7203,-7.1374L2.8025,-7.1981L2.8870,-7.2614L2.9735,-7.3261L3.0615,-7.3910L3.1505,-7.4551L3.2402,-7.5171L3.3299,-7.5760L3.4192,-7.6308L3.5075,-7.6803L3.5942,-7.7238L3.6788,-7.7602L3.7608,-7.7890L3.8396,-7.8093L3.9148,-7.8208L3.9860,-7.8229L4.0527,-7.8154L4.1146,-7.7980L4.1714,-7.7708L4.2230,-7.7338L4.2691,-7.6872L4.3096,-7.6313L4.3446,-7.5666L4.3742,-7.4937L4.3984,-7.4131L4.4175,-7.3256L4.4318,-7.2321L4.4417,-7.1334L4.4476,-7.0305L4.4500,-6.9244L4.4495,-6.8161L4.4467,-6.7066L4.4421,-6.5970L4.4366,-6.4884L4.4308,-6.3816L4.4255,-6.2777L4.4213,-6.1776L4.4190,-6.0822L4.4193,-5.9922L4.4228,-5.9082L4.4303,-5.8310L4.4423,-5.7609L4.4594,-5.6984L4.4819,-5.6438L4.5105,-5.5971L4.5452,-5.5586L4.5865,-5.5281L4.6345,-5.5054L4.6891,-5.4902L4.7504,-5.4823L4.8183,-5.4810L4.8925,-5.4859L4.9727,-5.4963L5.0584,-5.5115L5.1493,-5.5307L5.2446,-5.5531L5.3438,-5.5777L5.4461,-5.6039L5.5507,-5.6305L5.6569,-5.6569L5.7637,-5.6819L5.8702,-5.7049L5.9757,-5.7250L6.0791,-5.7414L6.1796,-5.7534L6.2763,-5.7604L6.3685,-5.7617L6.4552,-5.7569L6.5358,-5.7455L6.6097,-5.7273L6.6763,-5.7021L6.7350,-5.6696L6.7856,-5.6299L6.8277,-5.5830L6.8611,-5.5290L6.8859,-5.4683L6.9019,-5.4012L6.9095,-5.3280L6.9089,-5.2493L6.9004,-5.1656L6.8846,-5.0775L6.8621,-4.9856L6.8334,-4.8906L6.7995,-4.7933L6.7611,-4.6943L6.7192,-4.5945L6.6747,-4.4944L6.6286,-4.3949L6.5819,-4.2966L6.5357,-4.2002L6.4910,-4.1063L6.4488,-4.0155L6.4102,-3.9282L6.3760,-3.8449L6.3472,-3.7659L6.3245,-3.6917L6.3088,-3.6224L6.3006,-3.5581L6.3006,-3.4990L6.3091,-3.4450L6.3264,-3.3961L6.3529,-3.3521L6.3885,-3.3128L6.4332,-3.2779L6.4868,-3.2471L6.5490,-3.2199L6.6194,-3.1961L6.6975,-3.1750L6.7825,-3.1562L6.8738,-3.1392L6.9704,-3.1233L7.0715,-3.1082L7.1760,-3.0932L7.2829,-3.0778L7.3910,-3.0615L7.4993,-3.0438L7.6066,-3.0242L7.7117,-3.0024L7.8135,-2.9780L7.9110,-2.9506L8.0030,-2.9200L8.0886,-2.8860L8.1669,-2.8484L8.2370,-2.8070L8.2983,-2.7620L8.3501,-2.7131L8.3920,-2.6606L8.4235,-2.6046L8.4445,-2.5451L8.4547,-2.4825L8.4544,-2.4170L8.4435,-2.3488L8.4225,-2.2783L8.3918,-2.2058L8.3520,-2.1317L8.3036,-2.0563L8.2476,-1.9801L8.1848,-1.9033L8.1162,-1.8264L8.0429,-1.7496L7.9660,-1.6734L7.8865,-1.5980L7.8059,-1.5237L7.7251,-1.4508L7.6455,-1.3794L7.5683,-1.3097L7.4946,-1.2419L7.4255,-1.1761L7.3620,-1.1122L7.3052,-1.0503L7.2558,-0.9904L7.2148,-0.9324L7.1826,-0.8761L7.1600,-0.8215L7.1472,-0.7684L7.1445,-0.7165L7.1521,-0.6658L7.1699,-0.6158L7.1979,-0.5665L7.2356,-0.5175L7.2827,-0.4686L7.3387,-0.4196L7.4027,-0.3703L7.4741,-0.3204L7.5519,-0.2697L7.6351,-0.2181L7.7227,-0.1654L7.8135,-0.1116L7.9063,-0.0565Z"></path><path class="rod" d="M6.3372,4.4285L3.1281,9.4982"></path><path class="right-angle"></path><circle class="outer-dot" r="0.45936001510620117" cx="3.1281155509963514" cy="9.498152088675711"></circle><rect class="inner-dot" width="0.8352000274658202" height="0.8352000274658202" rx="0.05428800178527832" x="5.919600320023554" y="4.010860283812153"></rect></g></svg>
 </div>
@@ -108,10 +275,10 @@ html:not(.js) .controls{display:none}
 <p class="caption" id="flower-caption" aria-live="polite">Orange walks 12.44 units farther. Both hikers finish one lap.</p>
 </figcaption>
 </figure>
-</header>
+</section>
 
-<section class="section" id="rules" aria-labelledby="rules-title">
-<div class="section-head"><p class="kicker">The ground rules</p><h2 id="rules-title">What does “the same distance apart” mean?</h2></div>
+<section class="hike-section" id="rules" aria-labelledby="rules-title">
+<div class="hike-section-head"><p class="eyebrow">The ground rules</p><h2 id="rules-title">What does “the same distance apart” mean?</h2></div>
 <div class="rule-columns"><div><p>At every instant, the straight line joining the hikers has the same length <i>d</i> &gt; 0. Think of it as a rod that can swivel. The trails may approach more closely at points the hikers pass at <em>different</em> times.</p></div><div><p>In the main puzzle, each trail is a smooth loop that never crosses itself. The inner loop lies strictly inside the outer one. Each hiker goes around once without reversing. Their walking speeds can differ.</p></div></div>
 <p class="note">On concentric circles of radii <i>a</i> and <i>b</i>, the lap difference is 2π(<i>b</i> − <i>a</i>). It equals 2π<i>d</i> when the hikers are side by side on the same radius. A tilted rod between the very same circles can be longer than <i>b</i> − <i>a</i>.</p>
 <div class="table-wrap" id="sec-summary-table"><table><caption>What the shape and the rod guarantee</caption>
@@ -122,8 +289,8 @@ html:not(.js) .controls{display:none}
 <p class="caption">Read each column as a set of assumptions. A freely swiveling rod may happen to point straight out. “Regular” here means the offset has a nonzero tangent velocity everywhere.</p>
 </section>
 
-<section class="section" id="examples" aria-labelledby="maps-title">
-<div class="section-head"><p class="kicker">Trail maps</p><h2 id="maps-title">Where the extra distance comes from</h2></div>
+<section class="hike-section" id="examples" aria-labelledby="maps-title">
+<div class="hike-section-head"><p class="eyebrow">Trail maps</p><h2 id="maps-title">Where the extra distance comes from</h2></div>
 <div class="map-grid">
 <article class="case" id="card-11"><h3>Along a convex oval</h3><p>Keep the rod perpendicular to the inner hiker’s path and pointing outward. At every turn, green takes the wider arc.</p>
 <svg id="plot-oval" class="plot" viewBox="-7 -5 14 10" role="img" aria-labelledby="oval-title oval-desc"><title id="oval-title">An ellipse and its outward parallel trail</title><desc id="oval-desc">Orange walks an ellipse. Green follows its outer offset, with the rod at right angles to the tangent.</desc><g class="geom" transform="scale(1,-1)" aria-hidden="true"><path class="trail-outer" d="M6.0000,0.0000L5.9985,0.0931L5.9941,0.1860L5.9866,0.2786L5.9763,0.3709L5.9631,0.4626L5.9470,0.5536L5.9281,0.6439L5.9066,0.7332L5.8824,0.8216L5.8556,0.9089L5.8263,0.9950L5.7947,1.0799L5.7607,1.1635L5.7245,1.2458L5.6862,1.3266L5.6458,1.4060L5.6034,1.4840L5.5592,1.5605L5.5133,1.6355L5.4656,1.7089L5.4162,1.7809L5.3653,1.8514L5.3129,1.9204L5.2591,1.9879L5.2039,2.0540L5.1474,2.1186L5.0897,2.1818L5.0307,2.2436L4.9706,2.3040L4.9093,2.3630L4.8470,2.4208L4.7836,2.4772L4.7192,2.5323L4.6538,2.5862L4.5875,2.6388L4.5203,2.6902L4.4522,2.7404L4.3832,2.7895L4.3133,2.8374L4.2426,2.8842L4.1711,2.9298L4.0988,2.9744L4.0258,3.0179L3.9520,3.0603L3.8774,3.1017L3.8022,3.1420L3.7262,3.1814L3.6495,3.2197L3.5722,3.2570L3.4941,3.2934L3.4155,3.3287L3.3362,3.3631L3.2563,3.3966L3.1757,3.4291L3.0946,3.4607L3.0129,3.4913L2.9306,3.5210L2.8478,3.5498L2.7645,3.5776L2.6806,3.6046L2.5962,3.6306L2.5113,3.6558L2.4260,3.6800L2.3402,3.7033L2.2539,3.7258L2.1672,3.7473L2.0801,3.7680L1.9926,3.7877L1.9047,3.8066L1.8165,3.8246L1.7278,3.8418L1.6389,3.8580L1.5496,3.8733L1.4600,3.8878L1.3702,3.9014L1.2801,3.9141L1.1897,3.9260L1.0991,3.9369L1.0083,3.9470L0.9172,3.9562L0.8260,3.9645L0.7347,3.9720L0.6431,3.9785L0.5515,3.9842L0.4598,3.9890L0.3679,3.9930L0.2760,3.9961L0.1840,3.9982L0.0920,3.9996L0.0000,4.0000L-0.0920,3.9996L-0.1840,3.9982L-0.2760,3.9961L-0.3679,3.9930L-0.4598,3.9890L-0.5515,3.9842L-0.6431,3.9785L-0.7347,3.9720L-0.8260,3.9645L-0.9172,3.9562L-1.0083,3.9470L-1.0991,3.9369L-1.1897,3.9260L-1.2801,3.9141L-1.3702,3.9014L-1.4600,3.8878L-1.5496,3.8733L-1.6389,3.8580L-1.7278,3.8418L-1.8165,3.8246L-1.9047,3.8066L-1.9926,3.7877L-2.0801,3.7680L-2.1672,3.7473L-2.2539,3.7258L-2.3402,3.7033L-2.4260,3.6800L-2.5113,3.6558L-2.5962,3.6306L-2.6806,3.6046L-2.7645,3.5776L-2.8478,3.5498L-2.9306,3.5210L-3.0129,3.4913L-3.0946,3.4607L-3.1757,3.4291L-3.2563,3.3966L-3.3362,3.3631L-3.4155,3.3287L-3.4941,3.2934L-3.5722,3.2570L-3.6495,3.2197L-3.7262,3.1814L-3.8022,3.1420L-3.8774,3.1017L-3.9520,3.0603L-4.0258,3.0179L-4.0988,2.9744L-4.1711,2.9298L-4.2426,2.8842L-4.3133,2.8374L-4.3832,2.7895L-4.4522,2.7404L-4.5203,2.6902L-4.5875,2.6388L-4.6538,2.5862L-4.7192,2.5323L-4.7836,2.4772L-4.8470,2.4208L-4.9093,2.3630L-4.9706,2.3040L-5.0307,2.2436L-5.0897,2.1818L-5.1474,2.1186L-5.2039,2.0540L-5.2591,1.9879L-5.3129,1.9204L-5.3653,1.8514L-5.4162,1.7809L-5.4656,1.7089L-5.5133,1.6355L-5.5592,1.5605L-5.6034,1.4840L-5.6458,1.4060L-5.6862,1.3266L-5.7245,1.2458L-5.7607,1.1635L-5.7947,1.0799L-5.8263,0.9950L-5.8556,0.9089L-5.8824,0.8216L-5.9066,0.7332L-5.9281,0.6439L-5.9470,0.5536L-5.9631,0.4626L-5.9763,0.3709L-5.9866,0.2786L-5.9941,0.1860L-5.9985,0.0931L-6.0000,0.0000L-5.9985,-0.0931L-5.9941,-0.1860L-5.9866,-0.2786L-5.9763,-0.3709L-5.9631,-0.4626L-5.9470,-0.5536L-5.9281,-0.6439L-5.9066,-0.7332L-5.8824,-0.8216L-5.8556,-0.9089L-5.8263,-0.9950L-5.7947,-1.0799L-5.7607,-1.1635L-5.7245,-1.2458L-5.6862,-1.3266L-5.6458,-1.4060L-5.6034,-1.4840L-5.5592,-1.5605L-5.5133,-1.6355L-5.4656,-1.7089L-5.4162,-1.7809L-5.3653,-1.8514L-5.3129,-1.9204L-5.2591,-1.9879L-5.2039,-2.0540L-5.1474,-2.1186L-5.0897,-2.1818L-5.0307,-2.2436L-4.9706,-2.3040L-4.9093,-2.3630L-4.8470,-2.4208L-4.7836,-2.4772L-4.7192,-2.5323L-4.6538,-2.5862L-4.5875,-2.6388L-4.5203,-2.6902L-4.4522,-2.7404L-4.3832,-2.7895L-4.3133,-2.8374L-4.2426,-2.8842L-4.1711,-2.9298L-4.0988,-2.9744L-4.0258,-3.0179L-3.9520,-3.0603L-3.8774,-3.1017L-3.8022,-3.1420L-3.7262,-3.1814L-3.6495,-3.2197L-3.5722,-3.2570L-3.4941,-3.2934L-3.4155,-3.3287L-3.3362,-3.3631L-3.2563,-3.3966L-3.1757,-3.4291L-3.0946,-3.4607L-3.0129,-3.4913L-2.9306,-3.5210L-2.8478,-3.5498L-2.7645,-3.5776L-2.6806,-3.6046L-2.5962,-3.6306L-2.5113,-3.6558L-2.4260,-3.6800L-2.3402,-3.7033L-2.2539,-3.7258L-2.1672,-3.7473L-2.0801,-3.7680L-1.9926,-3.7877L-1.9047,-3.8066L-1.8165,-3.8246L-1.7278,-3.8418L-1.6389,-3.8580L-1.5496,-3.8733L-1.4600,-3.8878L-1.3702,-3.9014L-1.2801,-3.9141L-1.1897,-3.9260L-1.0991,-3.9369L-1.0083,-3.9470L-0.9172,-3.9562L-0.8260,-3.9645L-0.7347,-3.9720L-0.6431,-3.9785L-0.5515,-3.9842L-0.4598,-3.9890L-0.3679,-3.9930L-0.2760,-3.9961L-0.1840,-3.9982L-0.0920,-3.9996L-0.0000,-4.0000L0.0920,-3.9996L0.1840,-3.9982L0.2760,-3.9961L0.3679,-3.9930L0.4598,-3.9890L0.5515,-3.9842L0.6431,-3.9785L0.7347,-3.9720L0.8260,-3.9645L0.9172,-3.9562L1.0083,-3.9470L1.0991,-3.9369L1.1897,-3.9260L1.2801,-3.9141L1.3702,-3.9014L1.4600,-3.8878L1.5496,-3.8733L1.6389,-3.8580L1.7278,-3.8418L1.8165,-3.8246L1.9047,-3.8066L1.9926,-3.7877L2.0801,-3.7680L2.1672,-3.7473L2.2539,-3.7258L2.3402,-3.7033L2.4260,-3.6800L2.5113,-3.6558L2.5962,-3.6306L2.6806,-3.6046L2.7645,-3.5776L2.8478,-3.5498L2.9306,-3.5210L3.0129,-3.4913L3.0946,-3.4607L3.1757,-3.4291L3.2563,-3.3966L3.3362,-3.3631L3.4155,-3.3287L3.4941,-3.2934L3.5722,-3.2570L3.6495,-3.2197L3.7262,-3.1814L3.8022,-3.1420L3.8774,-3.1017L3.9520,-3.0603L4.0258,-3.0179L4.0988,-2.9744L4.1711,-2.9298L4.2426,-2.8842L4.3133,-2.8374L4.3832,-2.7895L4.4522,-2.7404L4.5203,-2.6902L4.5875,-2.6388L4.6538,-2.5862L4.7192,-2.5323L4.7836,-2.4772L4.8470,-2.4208L4.9093,-2.3630L4.9706,-2.3040L5.0307,-2.2436L5.0897,-2.1818L5.1474,-2.1186L5.2039,-2.0540L5.2591,-1.9879L5.3129,-1.9204L5.3653,-1.8514L5.4162,-1.7809L5.4656,-1.7089L5.5133,-1.6355L5.5592,-1.5605L5.6034,-1.4840L5.6458,-1.4060L5.6862,-1.3266L5.7245,-1.2458L5.7607,-1.1635L5.7947,-1.0799L5.8263,-0.9950L5.8556,-0.9089L5.8824,-0.8216L5.9066,-0.7332L5.9281,-0.6439L5.9470,-0.5536L5.9631,-0.4626L5.9763,-0.3709L5.9866,-0.2786L5.9941,-0.1860L5.9985,-0.0931Z"></path><path class="trail-inner" d="M4.4000,0.0000L4.3993,0.0419L4.3973,0.0838L4.3940,0.1256L4.3893,0.1674L4.3833,0.2092L4.3759,0.2509L4.3672,0.2925L4.3572,0.3340L4.3458,0.3754L4.3332,0.4168L4.3192,0.4579L4.3038,0.4990L4.2872,0.5399L4.2693,0.5806L4.2501,0.6212L4.2296,0.6615L4.2077,0.7017L4.1846,0.7416L4.1603,0.7814L4.1346,0.8208L4.1078,0.8601L4.0796,0.8991L4.0502,0.9378L4.0196,0.9762L3.9878,1.0143L3.9547,1.0521L3.9204,1.0896L3.8850,1.1267L3.8483,1.1635L3.8105,1.2000L3.7715,1.2361L3.7314,1.2718L3.6902,1.3071L3.6478,1.3421L3.6043,1.3766L3.5597,1.4107L3.5140,1.4444L3.4672,1.4776L3.4194,1.5104L3.3706,1.5427L3.3207,1.5745L3.2698,1.6059L3.2180,1.6368L3.1651,1.6672L3.1113,1.6971L3.0565,1.7264L3.0008,1.7552L2.9442,1.7835L2.8867,1.8113L2.8283,1.8385L2.7690,1.8652L2.7089,1.8912L2.6480,1.9167L2.5863,1.9416L2.5237,1.9660L2.4604,1.9897L2.3964,2.0128L2.3316,2.0353L2.2662,2.0572L2.2000,2.0785L2.1332,2.0991L2.0657,2.1191L1.9976,2.1384L1.9288,2.1571L1.8595,2.1751L1.7896,2.1925L1.7192,2.2092L1.6483,2.2252L1.5768,2.2406L1.5049,2.2553L1.4325,2.2692L1.3597,2.2825L1.2864,2.2951L1.2128,2.3070L1.1388,2.3182L1.0645,2.3287L0.9898,2.3385L0.9148,2.3476L0.8396,2.3559L0.7641,2.3635L0.6883,2.3705L0.6124,2.3766L0.5362,2.3821L0.4599,2.3869L0.3835,2.3909L0.3069,2.3942L0.2303,2.3967L0.1536,2.3985L0.0768,2.3996L0.0000,2.4000L-0.0768,2.3996L-0.1536,2.3985L-0.2303,2.3967L-0.3069,2.3942L-0.3835,2.3909L-0.4599,2.3869L-0.5362,2.3821L-0.6124,2.3766L-0.6883,2.3705L-0.7641,2.3635L-0.8396,2.3559L-0.9148,2.3476L-0.9898,2.3385L-1.0645,2.3287L-1.1388,2.3182L-1.2128,2.3070L-1.2864,2.2951L-1.3597,2.2825L-1.4325,2.2692L-1.5049,2.2553L-1.5768,2.2406L-1.6483,2.2252L-1.7192,2.2092L-1.7896,2.1925L-1.8595,2.1751L-1.9288,2.1571L-1.9976,2.1384L-2.0657,2.1191L-2.1332,2.0991L-2.2000,2.0785L-2.2662,2.0572L-2.3316,2.0353L-2.3964,2.0128L-2.4604,1.9897L-2.5237,1.9660L-2.5863,1.9416L-2.6480,1.9167L-2.7089,1.8912L-2.7690,1.8652L-2.8283,1.8385L-2.8867,1.8113L-2.9442,1.7835L-3.0008,1.7552L-3.0565,1.7264L-3.1113,1.6971L-3.1651,1.6672L-3.2180,1.6368L-3.2698,1.6059L-3.3207,1.5745L-3.3706,1.5427L-3.4194,1.5104L-3.4672,1.4776L-3.5140,1.4444L-3.5597,1.4107L-3.6043,1.3766L-3.6478,1.3421L-3.6902,1.3071L-3.7314,1.2718L-3.7715,1.2361L-3.8105,1.2000L-3.8483,1.1635L-3.8850,1.1267L-3.9204,1.0896L-3.9547,1.0521L-3.9878,1.0143L-4.0196,0.9762L-4.0502,0.9378L-4.0796,0.8991L-4.1078,0.8601L-4.1346,0.8208L-4.1603,0.7814L-4.1846,0.7416L-4.2077,0.7017L-4.2296,0.6615L-4.2501,0.6212L-4.2693,0.5806L-4.2872,0.5399L-4.3038,0.4990L-4.3192,0.4579L-4.3332,0.4168L-4.3458,0.3754L-4.3572,0.3340L-4.3672,0.2925L-4.3759,0.2509L-4.3833,0.2092L-4.3893,0.1674L-4.3940,0.1256L-4.3973,0.0838L-4.3993,0.0419L-4.4000,0.0000L-4.3993,-0.0419L-4.3973,-0.0838L-4.3940,-0.1256L-4.3893,-0.1674L-4.3833,-0.2092L-4.3759,-0.2509L-4.3672,-0.2925L-4.3572,-0.3340L-4.3458,-0.3754L-4.3332,-0.4168L-4.3192,-0.4579L-4.3038,-0.4990L-4.2872,-0.5399L-4.2693,-0.5806L-4.2501,-0.6212L-4.2296,-0.6615L-4.2077,-0.7017L-4.1846,-0.7416L-4.1603,-0.7814L-4.1346,-0.8208L-4.1078,-0.8601L-4.0796,-0.8991L-4.0502,-0.9378L-4.0196,-0.9762L-3.9878,-1.0143L-3.9547,-1.0521L-3.9204,-1.0896L-3.8850,-1.1267L-3.8483,-1.1635L-3.8105,-1.2000L-3.7715,-1.2361L-3.7314,-1.2718L-3.6902,-1.3071L-3.6478,-1.3421L-3.6043,-1.3766L-3.5597,-1.4107L-3.5140,-1.4444L-3.4672,-1.4776L-3.4194,-1.5104L-3.3706,-1.5427L-3.3207,-1.5745L-3.2698,-1.6059L-3.2180,-1.6368L-3.1651,-1.6672L-3.1113,-1.6971L-3.0565,-1.7264L-3.0008,-1.7552L-2.9442,-1.7835L-2.8867,-1.8113L-2.8283,-1.8385L-2.7690,-1.8652L-2.7089,-1.8912L-2.6480,-1.9167L-2.5863,-1.9416L-2.5237,-1.9660L-2.4604,-1.9897L-2.3964,-2.0128L-2.3316,-2.0353L-2.2662,-2.0572L-2.2000,-2.0785L-2.1332,-2.0991L-2.0657,-2.1191L-1.9976,-2.1384L-1.9288,-2.1571L-1.8595,-2.1751L-1.7896,-2.1925L-1.7192,-2.2092L-1.6483,-2.2252L-1.5768,-2.2406L-1.5049,-2.2553L-1.4325,-2.2692L-1.3597,-2.2825L-1.2864,-2.2951L-1.2128,-2.3070L-1.1388,-2.3182L-1.0645,-2.3287L-0.9898,-2.3385L-0.9148,-2.3476L-0.8396,-2.3559L-0.7641,-2.3635L-0.6883,-2.3705L-0.6124,-2.3766L-0.5362,-2.3821L-0.4599,-2.3869L-0.3835,-2.3909L-0.3069,-2.3942L-0.2303,-2.3967L-0.1536,-2.3985L-0.0768,-2.3996L-0.0000,-2.4000L0.0768,-2.3996L0.1536,-2.3985L0.2303,-2.3967L0.3069,-2.3942L0.3835,-2.3909L0.4599,-2.3869L0.5362,-2.3821L0.6124,-2.3766L0.6883,-2.3705L0.7641,-2.3635L0.8396,-2.3559L0.9148,-2.3476L0.9898,-2.3385L1.0645,-2.3287L1.1388,-2.3182L1.2128,-2.3070L1.2864,-2.2951L1.3597,-2.2825L1.4325,-2.2692L1.5049,-2.2553L1.5768,-2.2406L1.6483,-2.2252L1.7192,-2.2092L1.7896,-2.1925L1.8595,-2.1751L1.9288,-2.1571L1.9976,-2.1384L2.0657,-2.1191L2.1332,-2.0991L2.2000,-2.0785L2.2662,-2.0572L2.3316,-2.0353L2.3964,-2.0128L2.4604,-1.9897L2.5237,-1.9660L2.5863,-1.9416L2.6480,-1.9167L2.7089,-1.8912L2.7690,-1.8652L2.8283,-1.8385L2.8867,-1.8113L2.9442,-1.7835L3.0008,-1.7552L3.0565,-1.7264L3.1113,-1.6971L3.1651,-1.6672L3.2180,-1.6368L3.2698,-1.6059L3.3207,-1.5745L3.3706,-1.5427L3.4194,-1.5104L3.4672,-1.4776L3.5140,-1.4444L3.5597,-1.4107L3.6043,-1.3766L3.6478,-1.3421L3.6902,-1.3071L3.7314,-1.2718L3.7715,-1.2361L3.8105,-1.2000L3.8483,-1.1635L3.8850,-1.1267L3.9204,-1.0896L3.9547,-1.0521L3.9878,-1.0143L4.0196,-0.9762L4.0502,-0.9378L4.0796,-0.8991L4.1078,-0.8601L4.1346,-0.8208L4.1603,-0.7814L4.1846,-0.7416L4.2077,-0.7017L4.2296,-0.6615L4.2501,-0.6212L4.2693,-0.5806L4.2872,-0.5399L4.3038,-0.4990L4.3192,-0.4579L4.3332,-0.4168L4.3458,-0.3754L4.3572,-0.3340L4.3672,-0.2925L4.3759,-0.2509L4.3833,-0.2092L4.3893,-0.1674L4.3940,-0.1256L4.3973,-0.0838L4.3993,-0.0419Z"></path><path class="rod" d="M3.6066,1.3747L4.5911,2.6360"></path><path class="right-angle" d="M3.3016,1.6129L3.5397,1.9179L3.8448,1.6798"></path><circle class="outer-dot" r="0.198" cx="4.59113162299786" cy="2.635994393956117"></circle><rect class="inner-dot" width="0.36" height="0.36" rx="0.0234" x="3.4266459591924217" y="1.1947299578597192"></rect></g></svg>
@@ -155,8 +322,8 @@ html:not(.js) .controls{display:none}
 <p>Strict nesting gives the strict inequality between widths. The final equality is Cauchy’s perimeter formula for a convex region. This argument works even if the outer trail has dents, and it does not require the hikers to be paired.</p></details>
 </section>
 
-<section class="section flower-section" id="flower-proof" aria-labelledby="flower-proof-title">
-<div class="section-head"><p class="kicker">The flower construction</p><h2 id="flower-proof-title">How can orange keep adding distance?</h2></div>
+<section class="hike-section flower-section" id="flower-proof" aria-labelledby="flower-proof-title">
+<div class="hike-section-head"><p class="eyebrow">The flower construction</p><h2 id="flower-proof-title">How can orange keep adding distance?</h2></div>
 <div class="story-grid"><div><p>Start with an orange circle of radius 8 and a green circle of radius 10. Place the hikers so the 6-unit rod is tangent to the orange circle. The two radii and the rod form a 6–8–10 right triangle.</p>
 <p>Now give the orange trail a ripple. As orange moves away from or toward the center, green can keep the rod length fixed with a small adjustment to its angle. Near radius 8, that adjustment is especially small. Orange can make many shallow detours while green keeps moving forward.</p></div>
 <div class="flower-table"><table><caption>One lap with 16 ripples</caption><thead><tr><th scope="col">Ripple depth ε</th><th scope="col">Orange</th><th scope="col">Green</th></tr></thead><tbody><tr><td>0</td><td>50.27</td><td>62.83</td></tr><tr><td>≈ 0.543252</td><td>62.83</td><td>62.83</td></tr><tr><td>0.82</td><td>75.27</td><td>62.83</td></tr></tbody></table><a href="#card-22">Compare the three outcomes on the map ↑</a></div></div>
@@ -170,7 +337,7 @@ html:not(.js) .controls{display:none}
 <p>Finally, set ε = <i>N</i><sup>−3/4</sup>. The bound on the angular adjustment tends to zero, so green keeps advancing. Orange’s total radial travel alone is ∫|d<i>r</i>/dφ| dφ = 4<i>N</i>ε = 4<i>N</i><sup>1/4</sup>. This tends to infinity while green still walks just 20π. Every member of the construction is a smooth, finite trail.</p></details>
 </section>
 
-<section class="section variations" id="variations" aria-labelledby="var-title"><div class="section-head"><p class="kicker">Variations</p><h2 id="var-title">What changes when the rules change?</h2>
+<section class="hike-section variations" id="variations" aria-labelledby="var-title"><div class="hike-section-head"><p class="eyebrow">Variations</p><h2 id="var-title">What changes when the rules change?</h2>
 <p>These examples change the surface, the direction of the normal, or the smoothness of a trail. Each shows which part of the planar argument needs a second look.</p></div>
 <div class="variation-grid"><article class="case" id="card-sphere" aria-labelledby="sphere-heading">
   <h3 id="sphere-heading">On a globe, the farther parallel can be shorter</h3>
@@ -253,10 +420,8 @@ html:not(.js) .controls{display:none}
   </details>
 </article>
 </div></section>
-</main>
-<footer><div><p class="kicker">Further reading</p><a href="https://ocw.mit.edu/courses/18-950-differential-geometry-fall-2008/f3ed7e720b456bf4defaf90a723b3edd_ch1_revised.pdf#page=11">MIT OpenCourseWare · The turning-tangent theorem</a><a href="https://mathworld.wolfram.com/CauchysPerimeterFormula.html">MathWorld · Cauchy’s perimeter formula</a></div><a href="#top">Back to the puzzle ↑</a></footer>
-</div>
-<script>
+<section class="hike-section hike-references" aria-labelledby="hike-further-reading"><h2 id="hike-further-reading">Further reading</h2><a href="https://ocw.mit.edu/courses/18-950-differential-geometry-fall-2008/f3ed7e720b456bf4defaf90a723b3edd_ch1_revised.pdf#page=11">MIT OpenCourseWare · The turning-tangent theorem</a><a href="https://mathworld.wolfram.com/CauchysPerimeterFormula.html">MathWorld · Cauchy’s perimeter formula</a></section>
+<script data-project-script>
 (() => {
 'use strict';
 const NS = 'http://www.w3.org/2000/svg';
@@ -264,7 +429,8 @@ const TAU = 2 * Math.PI;
 const charts = new Map();
 let frame = 0;
 let lastTime = 0;
-document.documentElement.classList.add('js');
+const article = document.currentScript.closest('.hike-article');
+article.classList.add('has-controls');
 
 function element(name, attributes = {}) {
   const node = document.createElementNS(NS, name);
@@ -426,9 +592,9 @@ function tieDepth() {
   return (lo+hi)/2;
 }
 const shapes = {round:0,tie:tieDepth(),flower:.82};
-const shapeInputs = document.querySelectorAll('input[name="shape"]');
+const shapeInputs = article.querySelectorAll('input[name="shape"]');
 function showFlower() {
-  const shape = document.querySelector('input[name="shape"]:checked').value;
+  const shape = article.querySelector('input[name="shape"]:checked').value;
   const e = shapes[shape];
   const headings = {round:'Two concentric circles',tie:'A shallow flower inside a circle',flower:'A flower inside a circle'};
   document.getElementById('flower-heading').textContent = headings[shape];
@@ -459,7 +625,7 @@ showFlower();
   const lengths = document.getElementById('sq-lengths');
   const caption = document.getElementById('sq-caption');
   const description = document.getElementById('sq-desc');
-  const modes = document.querySelectorAll('input[name="sq-mode"]');
+  const modes = article.querySelectorAll('input[name="sq-mode"]');
   const cuspDistance = 5 * 2 ** 0.25 / 3;
 
   function outerAt(angle) {
@@ -734,5 +900,5 @@ showFlower();
 })();
 
 </script>
-</body>
-</html>
+</div>
+</div>  </article> </main> <footer class="site-footer"><span>Kaiyue Zou</span><a href="#main">Back to top ↑</a></footer> </div> </body></html>
